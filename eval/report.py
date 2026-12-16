@@ -54,6 +54,11 @@ def report(path: Path, rates=None):
         raise ValueError("Duplicate rows or empty run")
     if not all(r["run"] == metadata["run"] for r in rows):
         raise ValueError("Mixed run data")
+    expected = {(s, i) for s in metadata["strategies"] for i in metadata["ids"]}
+    if {(r["strategy"], r["id"]) for r in rows} != expected:
+        raise ValueError("Incomplete run or unregistered case")
+    if rates is not None and (len(rates) != 3 or any(v < 0 or not math.isfinite(v) for v in rates)):
+        raise ValueError("Price inputs must be three finite nonnegative numbers")
     table = {}
     lines = [
         "# TicketFlow 任务回放结果",

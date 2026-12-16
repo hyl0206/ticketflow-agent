@@ -74,9 +74,23 @@ async def test_eval_freeze_reproducible_from_records(tmp_path):
         rows.append(row)
     (tmp_path / "traces.jsonl").write_text("".join(json.dumps(row) + "\n" for row in rows))
     (tmp_path / "run.json").write_text(
-        json.dumps({"backend": "mock", "model": "mock", "revision": "v", "run": "test"})
+        json.dumps(
+            {
+                "backend": "mock",
+                "model": "mock",
+                "revision": "v",
+                "run": "test",
+                "strategies": ["multi"],
+                "ids": [r["id"] for r in rows],
+            }
+        )
     )
     assert report(tmp_path)["test/multi"] == summarize(rows[1:])
+    with pytest.raises(ValueError, match="Price"):
+        report(tmp_path, [0, float("nan"), -1])
+    (tmp_path / "traces.jsonl").write_text("".join(json.dumps(row) + "\n" for row in rows[:-1]))
+    with pytest.raises(ValueError, match="Incomplete"):
+        report(tmp_path)
     assert percentile(range(1, 101), 95) == 95
     assert cost(
         {"input_total": 1000, "cached_total": 250, "output_total": 750}, (2, 1, 5)

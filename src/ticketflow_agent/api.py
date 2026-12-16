@@ -1,7 +1,9 @@
 """FastAPI entry points. The authentication header is read only once per request."""
 
 import time
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
+from pathlib import Path as Directory
+from tempfile import TemporaryDirectory
 from typing import Annotated
 
 import httpx
@@ -60,6 +62,7 @@ def create_app(
     planner=None,
     observer=None,
     clock=time.time,
+    ephemeral_demo: bool = False,
 ):
     settings = settings or Settings()
 
@@ -72,8 +75,14 @@ def create_app(
             trust_env=False,
         ) as http:
             app.state.http = http
-            async with engine(settings, planner, observer, clock) as service:
-                app.state.engine = service
+            async with AsyncExitStack() as stack:
+                config = settings
+                if ephemeral_demo:
+                    root = stack.enter_context(TemporaryDirectory(prefix="tf-demo-"))
+                    config = settings.model_copy(update={"data_dir": Directory(root)})
+                app.state.engine = await stack.enter_async_context(
+                    engine(config, planner, observer, clock)
+                )
                 yield
 
     app = FastAPI(
@@ -92,7 +101,11 @@ def create_app(
 
     @app.get("/health")
     async def health():
-        return {"status": "up", "model": settings.model_mode}
+        return {
+            "status": "up",
+            "model": settings.model_mode,
+            "backend": "demo" if ephemeral_demo else "java",
+        }
 
     bearer = HTTPBearer(auto_error=False)
     Auth = Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)]
@@ -153,10 +166,21 @@ def create_app(
     return app
 
 
-def demo_app():
+def demo_app(java=None):
     """Explicit, in-memory Java double. Never enable on a shared endpoint."""
     from .sandbox import Sandbox
 
     return create_app(
-        Settings(model_mode="mock", data_dir="var/demo"), transport=Sandbox().transport
+        Settings(
+            model_mode="mock",
+            strategy="multi",
+            audit_enabled=False,
+            allow_paid_api=False,
+            search_method="bm25",
+            vector_path=None,
+            tool_limit=4,
+            read_limit=8,
+        ),
+        transport=(java or Sandbox()).transport,
+        ephemeral_demo=True,
     )
