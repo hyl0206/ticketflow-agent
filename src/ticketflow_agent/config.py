@@ -1,0 +1,33 @@
+"""Environment configuration. No key is required or read for offline work."""
+
+from pathlib import Path
+from typing import Literal
+from urllib.parse import urlsplit
+
+from pydantic import Field, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(extra="ignore", env_file=None)
+    java_base_url: str = "http://127.0.0.1:18080"
+    http_timeout: float = Field(default=5, gt=0, le=30)
+    read_limit: int = Field(default=8, ge=1, le=8)
+    allow_role_shortcuts: bool = True
+    data_dir: Path = Path("var")
+    model_mode: Literal["mock", "openai"] = "mock"
+    openai_model: str = Field(default="gpt-5.4-mini", min_length=1, max_length=100)
+    tool_limit: int = Field(default=4, ge=1, le=4)
+
+    @field_validator("java_base_url")
+    @classmethod
+    def fixed_origin(cls, value: str) -> str:
+        url = urlsplit(value)
+        if not url.hostname or url.username or url.password or url.query or url.fragment:
+            raise ValueError("需要固定的 Java 服务源地址")
+        local = url.hostname in {"127.0.0.1", "localhost", "::1"}
+        if url.path not in {"", "/"} or not (
+            url.scheme == "https" or local and url.scheme == "http"
+        ):
+            raise ValueError("仅回环地址允许 HTTP，其他服务必须使用 HTTPS")
+        return value.rstrip("/")
