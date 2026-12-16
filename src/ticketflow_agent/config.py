@@ -15,9 +15,15 @@ class Settings(BaseSettings):
     read_limit: int = Field(default=8, ge=1, le=8)
     allow_role_shortcuts: bool = True
     data_dir: Path = Path("var")
+    audit_enabled: bool = True
     model_mode: Literal["mock", "openai"] = "mock"
     openai_model: str = Field(default="gpt-5.4-mini", min_length=1, max_length=100)
     tool_limit: int = Field(default=4, ge=1, le=4)
+    model_timeout: float = Field(default=15, gt=0, le=60)
+    turn_timeout: float = Field(default=40, gt=0, le=180)
+    allow_paid_api: bool = False
+    openai_max_requests: int = Field(default=0, ge=0, le=10000)
+    strategy: Literal["multi", "single"] = "multi"
 
     @field_validator("java_base_url")
     @classmethod

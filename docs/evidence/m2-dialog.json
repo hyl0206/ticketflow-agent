@@ -1,0 +1,147 @@
+{
+  "source": "mock planner + synthetic Java over HTTPX MockTransport",
+  "records": [
+    {
+      "run_id": "b3818b63c0ed43c494bfad5a5f4dcaea",
+      "http": [
+        {
+          "method": "GET",
+          "op": "me",
+          "status": 200,
+          "trace_id": "da1cefb62cf74bc49c893314af12f7d9",
+          "elapsed_ms": 0.833
+        },
+        {
+          "method": "GET",
+          "op": "detail:104",
+          "status": 200,
+          "trace_id": "273b5d962f12408fb339465ff08b239c",
+          "elapsed_ms": 0.517
+        }
+      ],
+      "tools": [
+        {
+          "tool": "lookup_mine",
+          "args": {
+            "mode": "detail",
+            "ticket_id": 104
+          }
+        }
+      ],
+      "evidence": [
+        "me",
+        "detail:104"
+      ],
+      "nodes": [
+        "begin",
+        "decide",
+        "read",
+        "decide",
+        "reply"
+      ],
+      "model_calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cached_tokens": 0,
+      "elapsed_ms": 19.571,
+      "outcome": "status",
+      "mode": "mock",
+      "strategy": "multi"
+    },
+    {
+      "run_id": "42f4a91380a1486c975ab209357035cc",
+      "http": [
+        {
+          "method": "GET",
+          "op": "me",
+          "status": 200,
+          "trace_id": "12b4ac03c6b044c9b48eeac502130613",
+          "elapsed_ms": 0.242
+        },
+        {
+          "method": "GET",
+          "op": "find:VPN",
+          "status": 200,
+          "trace_id": "c2bea65ef5b944be9d1fa1bce92043b7",
+          "elapsed_ms": 0.343
+        }
+      ],
+      "tools": [
+        {
+          "tool": "lookup_mine",
+          "args": {
+            "mode": "find",
+            "keyword": "VPN",
+            "page": 1
+          }
+        }
+      ],
+      "evidence": [
+        "me",
+        "find:VPN"
+      ],
+      "nodes": [
+        "begin",
+        "decide",
+        "read",
+        "decide",
+        "reply"
+      ],
+      "model_calls": 2,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cached_tokens": 0,
+      "elapsed_ms": 14.626,
+      "outcome": "choose",
+      "mode": "mock",
+      "strategy": "multi"
+    },
+    {
+      "run_id": "841e24440dc34c00b42c68c2c5927638",
+      "http": [
+        {
+          "method": "GET",
+          "op": "me",
+          "status": 200,
+          "trace_id": "b3ddc460be454cb58241df360bd3d796",
+          "elapsed_ms": 0.184
+        },
+        {
+          "method": "GET",
+          "op": "detail:101",
+          "status": 200,
+          "trace_id": "ceac47706ca14d6aa8d9e48303a26650",
+          "elapsed_ms": 0.302
+        }
+      ],
+      "tools": [
+        {
+          "tool": "lookup_mine",
+          "args": {
+            "mode": "detail",
+            "ticket_id": 101
+          }
+        }
+      ],
+      "evidence": [
+        "me",
+        "detail:101"
+      ],
+      "nodes": [
+        "begin",
+        "decide",
+        "read",
+        "decide",
+        "reply"
+      ],
+      "model_calls": 2,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cached_tokens": 0,
+      "elapsed_ms": 10.475,
+      "outcome": "guide_reopen",
+      "mode": "mock",
+      "strategy": "multi"
+    }
+  ]
+}

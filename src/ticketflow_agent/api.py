@@ -4,15 +4,30 @@ from contextlib import asynccontextmanager
 from typing import Annotated
 
 import httpx
-from fastapi import Depends, FastAPI, Request
+from fastapi import Depends, FastAPI, Path, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from pydantic import AliasChoices, Field, field_validator
 
 from .client import Failure, TicketFlow
 from .config import Settings
-from .contracts import History, Lookup, Overdue
+from .contracts import History, Lookup, Overdue, Strict
 from .telemetry import Trace
+from .workflow import engine
+
+
+class Message(Strict):
+    text: str = Field(
+        min_length=1, max_length=2000, validation_alias=AliasChoices("text", "message")
+    )
+
+    @field_validator("text")
+    @classmethod
+    def nonblank(cls, v):
+        if not v.strip():
+            raise ValueError("消息为空")
+        return v
 
 
 def problem(error: Failure, trace: Trace) -> JSONResponse:
@@ -36,7 +51,11 @@ def problem(error: Failure, trace: Trace) -> JSONResponse:
 
 
 def create_app(
-    settings: Settings | None = None, *, transport: httpx.AsyncBaseTransport | None = None
+    settings: Settings | None = None,
+    *,
+    transport: httpx.AsyncBaseTransport | None = None,
+    planner=None,
+    observer=None,
 ):
     settings = settings or Settings()
 
@@ -49,7 +68,9 @@ def create_app(
             trust_env=False,
         ) as http:
             app.state.http = http
-            yield
+            async with engine(settings, planner, observer) as service:
+                app.state.engine = service
+                yield
 
     app = FastAPI(
         title="TicketFlow Copilot",
@@ -70,17 +91,48 @@ def create_app(
     bearer = HTTPBearer(auto_error=False)
     Auth = Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)]
 
+    async def authenticated(request: Request, auth: Auth):
+        trace = Trace()
+        if not auth or len(request.headers.getlist("authorization")) != 1:
+            raise Failure("reauth")
+        client = TicketFlow(app.state.http, auth.credentials, settings, trace)
+        request.state.client = client
+        await client.authenticate()
+        return client
+
+    @app.exception_handler(Failure)
+    async def failed(request: Request, exc: Failure):
+        client = getattr(request.state, "client", None)
+        if client:
+            app.state.engine.audit(client, exc.outcome)
+        return problem(exc, client.trace if client else Trace())
+
     @app.post("/queries")
     async def query(tool: Lookup | History | Overdue, request: Request, auth: Auth):
-        trace = Trace()
-        try:
-            if not auth or len(request.headers.getlist("authorization")) != 1:
-                raise Failure("reauth")
-            client = TicketFlow(app.state.http, auth.credentials, settings, trace)
-            await client.authenticate()
-            data = await client.read(tool)
-            return {"data": data, "run_id": trace.run_id}
-        except Failure as exc:
-            return problem(exc, trace)
+        client = await authenticated(request, auth)
+        data = await client.read(tool)
+        app.state.engine.audit(client, "ok")
+        return {"data": data, "run_id": client.trace.run_id}
+
+    @app.post("/sessions/{sid}/messages")
+    async def message(
+        sid: Annotated[str, Path(pattern=r"^[a-zA-Z0-9_-]{1,64}$")],
+        body: Message,
+        request: Request,
+        auth: Auth,
+    ):
+        client = await authenticated(request, auth)
+        result = await app.state.engine.message(client, sid, body.text)
+        app.state.engine.audit(client, result.outcome)
+        return {**result.model_dump(exclude_none=True), "run_id": client.trace.run_id}
 
     return app
+
+
+def demo_app():
+    """Explicit, in-memory Java double. Never enable on a shared endpoint."""
+    from .sandbox import Sandbox
+
+    return create_app(
+        Settings(model_mode="mock", data_dir="var/demo"), transport=Sandbox().transport
+    )
