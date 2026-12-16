@@ -267,6 +267,11 @@ def plan(i: Intent, f: Facts) -> list[Read]:
         if not f.listing:
             return [Lookup(mode="find", page=1)]
     calls = []
+    # If the employee already supplied a numeric ID, check the existing ticket first.
+    if i.create and i.target and not i.continuation and not f.detail:
+        return [Lookup(mode="detail", ticket_id=i.target)]
+    if i.create and f.detail and f.detail["status"] != "CLOSED":
+        return []
     if (
         not i.number
         and not f.listing

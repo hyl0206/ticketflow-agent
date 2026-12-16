@@ -1,0 +1,137 @@
+"""Execute the public synthetic benchmark against local black-box HTTP adapters."""
+
+import argparse
+import asyncio
+import importlib.metadata
+import json
+import platform
+import subprocess
+import uuid
+from datetime import UTC, datetime
+from pathlib import Path
+
+from ticketflow_agent.config import Settings
+from ticketflow_agent.planner import GPT, PROMPT_VERSION
+from ticketflow_agent.retrieval import CORPUS
+
+from .data import CASES, Fixture, dataset, dump_json, file_hash
+from .replay import replay
+from .report import report
+from .score import checks
+
+
+def revision():
+    try:
+        return subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], text=True, stderr=subprocess.DEVNULL
+        ).strip()
+    except (FileNotFoundError, subprocess.CalledProcessError):
+        return "source archive"
+
+
+async def run(args):
+    settings = Settings(model_mode=args.model)
+    if settings.model_mode == "openai" and not args.confirm_paid:
+        raise SystemExit("Online evaluation requires explicit approval and a request cap.")
+    cases = dataset(args.cases)
+    if args.split != "all":
+        cases = [c for c in cases if c.split == args.split]
+    if args.only:
+        wanted = set(args.only.split(","))
+        cases = [c for c in cases if c.id in wanted]
+        if wanted != {c.id for c in cases}:
+            raise SystemExit("Case IDs do not match the selected split")
+    if not cases:
+        raise SystemExit("No cases")
+    if bool(args.java) != bool(args.private):
+        raise SystemExit("--java and --private must refer to an isolated D20 lab")
+    strategies = ["single", "multi"] if args.strategy == "both" else [args.strategy]
+    path = args.out
+    path.mkdir(parents=True, exist_ok=True)
+    output = path / "traces.jsonl"
+    if output.exists() or (path / "run.json").exists():
+        raise SystemExit("Choose a new evidence directory")
+    backend = "D20 isolated Compose + test proxy" if args.java else Fixture.label
+    metadata = {
+        "backend": backend,
+        "revision": revision(),
+        "run": uuid.uuid4().hex,
+        "time": datetime.now(UTC).isoformat(),
+        "model": "mock" if args.model == "mock" else settings.openai_model,
+        "prompt": PROMPT_VERSION,
+        "python": platform.python_version(),
+        "packages": {
+            x: importlib.metadata.version(x)
+            for x in (
+                "langgraph",
+                "langgraph-checkpoint-sqlite",
+                "pydantic",
+                "httpx",
+                "fastapi",
+                "openai",
+            )
+        },
+        "corpus_sha256": file_hash(CORPUS),
+        "cases_sha256": file_hash(args.cases),
+        "strategies": strategies,
+        "split": args.split,
+        "search": settings.search_method,
+        "ids": [c.id for c in cases],
+        "tool_limit": settings.tool_limit,
+        "read_limit": settings.read_limit,
+    }
+    dump_json(path / "run.json", metadata)
+    planner = GPT.from_environment(settings) if args.model == "openai" else None
+    lab = None
+    try:
+        if args.java:
+            from scripts.lab import Lab
+
+            from .java import RealFixture
+
+            lab = Lab(args.java, args.private)
+        with output.open("x", encoding="utf8") as handle:
+            for strategy in strategies:
+                config = settings.model_copy(update={"strategy": strategy})
+                for case in cases:
+                    fixture = RealFixture(case.fixture, lab) if lab else Fixture(case.fixture)
+                    row = await replay(case, fixture, config, planner)
+                    row["run"] = metadata["run"]
+                    row["score"] = checks(case, row)
+                    print(
+                        json.dumps(row, ensure_ascii=False, separators=(",", ":")),
+                        file=handle,
+                        flush=True,
+                    )
+                    print(
+                        strategy,
+                        case.id,
+                        row["outcome"],
+                        "pass" if row["score"]["passed"] else row["score"],
+                        flush=True,
+                    )
+    finally:
+        if lab:
+            lab.close()
+        if planner:
+            await planner.client.close()
+    table = report(path)
+    print(json.dumps({k: v for k, v in table.items() if not k.startswith("group/")}, indent=2))
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--cases", type=Path, default=CASES)
+    p.add_argument("--split", choices=("dev", "test", "transfer", "all"), default="all")
+    p.add_argument("--strategy", choices=("single", "multi", "both"), default="both")
+    p.add_argument("--only", help="Comma-separated case IDs")
+    p.add_argument("--model", choices=("mock", "openai"), default="mock")
+    p.add_argument("--confirm-paid", action="store_true")
+    p.add_argument("--java", type=Path)
+    p.add_argument("--private", type=Path)
+    asyncio.run(run(p.parse_args()))
+
+
+if __name__ == "__main__":
+    main()

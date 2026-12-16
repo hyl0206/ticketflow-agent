@@ -136,7 +136,13 @@ def create_app(
         auth: Auth,
     ):
         client = await authenticated(request, auth)
-        result = await app.state.engine.decision(client, opaque_id, body.decision)
+        try:
+            result = await app.state.engine.decision(client, opaque_id, body.decision)
+        except Failure:
+            raise
+        except Exception:
+            app.state.engine.audit(client, "interrupted")
+            raise
         app.state.engine.audit(client, result.outcome)
         return {**result.model_dump(exclude_none=True), "run_id": client.trace.run_id}
 
