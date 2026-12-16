@@ -2,16 +2,16 @@
 
 import re
 from dataclasses import dataclass, field
-from typing import Literal, TypedDict
+from typing import Literal, TypedDict, cast
 
 from pydantic import ValidationError
 
 from .contracts import History, Lookup, Overdue, Priority, Read, SearchSop, Strict
-from .privacy import scrub
+from .privacy import explicit_ids, scrub
 from .retrieval import Guidance
 
 TOPICS = {
-    "VPN": r"vpn|虚拟专网|远程专网|远程通道|E[123]0[123]",
+    "VPN": r"vpn|虚拟专网|远程专网|远程通道",
     "门禁": r"门禁|门卡|刷卡|读卡|进不去.*门",
     "打印": r"打印|出纸",
     "投屏": r"投屏|投影",
@@ -20,6 +20,13 @@ TOPICS = {
     "Wi-Fi": r"wi[ -]?fi|无线网",
     "显示器": r"显示屏|显示器",
     "会议": r"会议|开会",
+    "鼠标": r"鼠标",
+    "键盘": r"键盘",
+    "摄像头": r"摄像头|摄像机",
+    "蓝牙": r"蓝牙",
+    "耳机": r"耳机",
+    "硬盘": r"硬盘|固态盘",
+    "扫描": r"扫描仪|扫描机",
     "电脑": r"电脑|笔记本|开机",
     "网络": r"断网|网络|上不了网",
 }
@@ -74,7 +81,7 @@ class Intent:
     proceed: bool = False
     listing: bool = False
     risks: bool = False
-    history: str | None = None
+    history: Literal["recent", "timeline"] | None = None
     explanation: bool = False
     summary: bool = False
     advice: bool = False
@@ -100,6 +107,8 @@ def topic_of(text: str) -> str | None:
             if name == "VPN" and has(r"登录|登入|验证码|E101", text):
                 return "VPN 登录"
             return name
+    if has(r"(?<![a-z0-9])E(?:101|202|303)(?![a-z0-9])", text):
+        return "VPN 登录" if has(r"E101", text) else "VPN"
     custom = re.search(
         r"(?:标题|关键词)(?:是|为|含|[:：])?\s*[「【“\"]?([a-zA-Z0-9\u4e00-\u9fff ]{2,32})", text
     )
@@ -135,6 +144,7 @@ def select_candidate(text: str, candidates: list[dict]) -> int | None:
 
 
 def parse(text: str, memory: Memory) -> Intent:
+    long_ids = explicit_ids(text)
     text = scrub(text).strip()
     i = Intent(text=text)
     tk = re.findall(r"(?i)(?<![a-z0-9])tk[a-z0-9]+", text)
@@ -152,6 +162,7 @@ def parse(text: str, memory: Memory) -> Intent:
             text,
         )
     }
+    ids.update(long_ids)
     if any(x < 1 or x > 2**63 - 1 for x in ids):
         i.invalid = True
     if len(ids) > 1 or (ids and i.number):
@@ -162,8 +173,10 @@ def parse(text: str, memory: Memory) -> Intent:
         i.page = int(m[1])
         i.invalid |= not i.page
     i.risks = has(r"首响|首次响应|响应.*(超时|逾期)|超期.*没开始", text)
+    if len({p.upper() for p in re.findall(PRIORITIES, text)}) > 1:
+        i.ambiguous = True
     if match := re.search(PRIORITIES, text):
-        i.priority = match[1].upper()
+        i.priority = cast(Priority, match[1].upper())
     i.keyword = topic_of(text)
     i.summary = has(r"摘要|概括|总结|描述是什么|具体问题", text)
     i.explanation = has(EXPLAIN, text)
@@ -177,7 +190,17 @@ def parse(text: str, memory: Memory) -> Intent:
         r"几张|有哪些|所有工单|列出|清单|列表|多少[张个]|我的工单|我提交的|全部工单", text
     )
     negative = has(rf"(?:{AVOID})[^，。！？]{{0,9}}(?:{CREATE}|建|提|动|发|开单|提交)", text)
-    i.create = has(CREATE, text) and not negative and not i.text_only
+    i.create = (
+        has(CREATE, text)
+        and not negative
+        and not i.text_only
+        and not has(
+            r"(怎么|如何|能否|可以不可以|可不可以|怎样)(?:自行|自己)?(?:提单|报修|报障|建单|创建|新建)",
+            text,
+        )
+    )
+    if not i.create and not i.text_only and has(r"怎么报修|如何报修|如何建单|怎么提单", text):
+        i.listing = False
     if not i.target and not tk and not i.risks:
         candidates = memory.get("candidates", [])
         selected = select_candidate(text, candidates)

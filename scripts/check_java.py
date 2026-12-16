@@ -106,6 +106,7 @@ def main():
     try:
         lab.seed()
         data = asyncio.run(run(lab))
+        args.out.parent.mkdir(exist_ok=True, parents=True)
         args.out.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf8")
         print("D20 verified HTTP checks:", data["checks_passed"])
     finally:

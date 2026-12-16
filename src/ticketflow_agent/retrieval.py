@@ -12,7 +12,7 @@ from typing import Literal
 import numpy as np
 
 CORPUS = Path(__file__).with_name("kb") / "sop-seed.md"
-CODE = re.compile(r"(?<![A-Za-z0-9])[a-zA-Z][0-9]{3}(?![A-Za-z0-9])")
+CODE = re.compile(r"(?<![A-Za-z0-9])[a-zA-Z][0-9]{2,8}(?![A-Za-z0-9])")
 TOKENS = re.compile(r"[a-z0-9]+|[\u4e00-\u9fff]+")
 
 
@@ -196,6 +196,20 @@ OUT_OF_SCOPE = re.compile(
 
 def applicable(a: Article, query: str) -> bool:
     if not codes(query) <= codes(a.text) or a.key not in POLICY or OUT_OF_SCOPE.search(query):
+        return False
+    if (
+        a.key in {"KB-01", "KB-02", "KB-03"}
+        and re.search(r"打印|门禁|邮件|邮箱|显示器|投屏|话筒|麦克风|升降桌", query)
+        and not re.search(r"vpn|远程(?:专网|通道)", query, re.I)
+    ):
+        return False
+    if a.key == "KB-08" and (
+        re.search(r"我(?:这边|自己)?(?:却|也|一直|完全)?听不(?:到|见)|扬声器|耳机", query)
+        or not re.search(
+            r"麦克风|话筒|(?:对方|对面|同事|他们|别人|大家|其他人).*?(?:听不见|听不到|一片安静)",
+            query,
+        )
+    ):
         return False
     context, symptom, _ = POLICY[a.key]
     return bool(re.search(context, query, re.I) and re.search(symptom, query, re.I))

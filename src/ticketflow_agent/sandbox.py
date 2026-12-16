@@ -115,11 +115,11 @@ class Sandbox:
         }
         prefix = "/api/tickets"
         if path == prefix:
-            kw = params.get("keyword", "").lower()
+            kw = str(params.get("keyword", "")).lower()
             items = [
                 t
                 for t in visible.values()
-                if kw in t["title"].lower()
+                if kw in str(t["title"]).lower()
                 and ("creatorId" not in params or int(params["creatorId"]) == t["creatorId"])
             ]
             items.sort(key=lambda t: (t["createdAt"], t["id"]), reverse=True)

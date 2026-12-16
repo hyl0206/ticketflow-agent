@@ -14,6 +14,7 @@ from pydantic import AliasChoices, Field, field_validator
 from .client import Failure, TicketFlow
 from .config import Settings
 from .contracts import DecisionBody, History, Lookup, Overdue, Strict
+from .http_policy import StrictRoute
 from .telemetry import Trace
 from .workflow import engine
 
@@ -44,6 +45,7 @@ def problem(error: Failure, trace: Trace) -> JSONResponse:
     headers = {"WWW-Authenticate": "Bearer"} if status == 401 else {}
     if error.retry_after:
         headers["Retry-After"] = str(error.retry_after)
+    headers["Cache-Control"] = "no-store"
     return JSONResponse(
         {"outcome": error.outcome, "answer": error.explain(), "run_id": trace.run_id},
         status_code=status,
@@ -79,6 +81,8 @@ def create_app(
         lifespan=lifespan,
         swagger_ui_parameters={"persistAuthorization": False},
     )
+
+    app.router.route_class = StrictRoute
 
     @app.exception_handler(RequestValidationError)
     async def invalid(_, exc):

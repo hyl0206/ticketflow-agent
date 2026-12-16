@@ -15,6 +15,29 @@ from .privacy import excerpt, scrub
 from .retrieval import codes
 
 
+def revise(text: str, prior: Draft) -> Draft | None:
+    """Parse an explicit single-field change. The previous handle is invalidated regardless."""
+    if scrub(text) != text or re.search(r"改查|另开|取消|放弃|不要|不用", text):
+        return None
+    update: dict[str, str] = {}
+    if change := re.fullmatch(
+        r"(?:请|帮我|把|将|工单|这张|草稿|的|\s)*(标题|描述)\s*(?:改成|改为|调整为|换成|换为|修改为)\s*[:：]?\s*(.+)",
+        text,
+    ):
+        key = "title" if change[1] == "标题" else "description"
+        update[key] = change[2]
+    elif priority := re.search(PRIORITIES, text):
+        if not re.search(r"改|调整|换成|就行|换为", text) or re.search(r"查|另|[0-9]", text):
+            return None
+        update["priority"] = priority[1].upper()
+    if not update:
+        return None
+    try:
+        return Draft.model_validate({**prior.model_dump(), **update})
+    except ValidationError:
+        return None
+
+
 def description(i: Intent, f: Facts, finish: Finish) -> tuple[str, str]:
     """Choose extractive model suggestions only when directly grounded in user text."""
     keyword = i.keyword or f.keyword or "IT"
@@ -128,6 +151,8 @@ def preview(reply: Reply, entry: Entry) -> Reply:
 def result(entry: Entry) -> Reply:
     outcome = entry.outcome
     if outcome in ("created", "replayed"):
+        if not entry.receipt:
+            return say("unknown", "缺少历史回执，提交结果待核实。")
         receipt = json.loads(entry.receipt)
         verb = "创建成功" if outcome == "created" else "已核实原请求的工单"
         return say(
@@ -149,6 +174,8 @@ def result(entry: Entry) -> Reply:
         "invalid": "参数未通过校验，请修正。",
         "executing": "原请求正在执行，请勿再次提交。",
     }
+    if outcome == "unknown" and entry.retry_after is not None:
+        reasons["unknown"] += f"服务限流，至少等待 {entry.retry_after} 秒。"
     return say(outcome or "executing", reasons.get(outcome or "executing", reasons["unknown"]))
 
 

@@ -9,6 +9,7 @@ from collections.abc import Callable
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import LiteralString
 
 from .client import Failure
 from .contracts import Draft
@@ -94,24 +95,36 @@ class Ledger:
             conn.close()
 
     @staticmethod
-    def _read(conn, sql, args) -> Entry | None:
-        row = conn.execute("SELECT * FROM approvals WHERE " + sql, args).fetchone()
+    def _read(conn, sql: LiteralString, args) -> Entry | None:
+        row = conn.execute(sql, args).fetchone()
         return Entry(**row) if row else None
+
+    def _required(self, conn, entry_id) -> Entry:
+        entry = self._read(conn, "SELECT * FROM approvals WHERE id=?", (entry_id,))
+        if entry is None:
+            raise Failure("unknown", "MISSING_RECORD")
+        return entry
 
     def owned(self, opaque: str, owner: int) -> Entry:
         with self.transaction() as conn:
-            entry = self._read(conn, "opaque=? AND owner=?", (opaque, owner))
+            entry = self._read(
+                conn, "SELECT * FROM approvals WHERE opaque=? AND owner=?", (opaque, owner)
+            )
             if not entry:
                 raise Failure("denied")
             return entry
 
     def active(self, thread: str) -> Entry | None:
         with self.transaction() as conn:
-            return self._read(conn, "thread=? AND state!='FINAL'", (thread,))
+            return self._read(
+                conn, "SELECT * FROM approvals WHERE thread=? AND state!='FINAL'", (thread,)
+            )
 
     def prepare(self, thread: str, owner: int, revision: int, draft: Draft) -> Entry:
         with self.transaction() as conn:
-            existing = self._read(conn, "thread=? AND revision=?", (thread, revision))
+            existing = self._read(
+                conn, "SELECT * FROM approvals WHERE thread=? AND revision=?", (thread, revision)
+            )
             if existing:
                 if (
                     existing.owner != owner
@@ -120,7 +133,9 @@ class Ledger:
                 ):
                     raise Failure("conflict")
                 return existing
-            if self._read(conn, "thread=? AND state!='FINAL'", (thread,)):
+            if self._read(
+                conn, "SELECT * FROM approvals WHERE thread=? AND state!='FINAL'", (thread,)
+            ):
                 raise Failure("unknown")
             result = conn.execute(
                 """INSERT INTO approvals(opaque,thread,owner,revision,payload,key,
@@ -136,7 +151,7 @@ class Ledger:
                     self.clock() + 300,
                 ),
             )
-            return self._read(conn, "id=?", (result.lastrowid,))
+            return self._required(conn, result.lastrowid)
 
     def discard(self, entry: Entry, reason: str) -> Entry:
         if reason not in {"cancelled", "invalidated", "expired", "denied"}:
@@ -147,14 +162,16 @@ class Ledger:
                             WHERE id=? AND owner=? AND state='PENDING'""",
                 (reason, entry.id, entry.owner),
             )
-            return self._read(conn, "id=?", (entry.id,))
+            return self._required(conn, entry.id)
 
     def claim(self, entry: Entry, *, recover: bool) -> tuple[Entry, bool]:
         """Return a fresh durable reservation. False means never send another request."""
         with self.transaction() as conn:
             now = self.clock()
             current = self._read(
-                conn, "id=? AND owner=? AND thread=?", (entry.id, entry.owner, entry.thread)
+                conn,
+                "SELECT * FROM approvals WHERE id=? AND owner=? AND thread=?",
+                (entry.id, entry.owner, entry.thread),
             )
             if not current:
                 raise Failure("denied")
@@ -163,6 +180,7 @@ class Ledger:
                     return current, False
                 if (
                     current.attempts != 1
+                    or current.first_at is None
                     or current.deadline is None
                     or not current.first_at <= now < current.deadline
                 ):
@@ -170,7 +188,7 @@ class Ledger:
                         "UPDATE approvals SET state='UNKNOWN',outcome='unknown' WHERE id=?",
                         (entry.id,),
                     )
-                    return self._read(conn, "id=?", (entry.id,)), False
+                    return self._required(conn, entry.id), False
                 cursor = conn.execute(
                     """UPDATE approvals SET attempts=2 WHERE id=? AND state='EXECUTING'
                             AND attempts=1 AND deadline>?""",
@@ -184,13 +202,13 @@ class Ledger:
                         "UPDATE approvals SET state='FINAL',outcome='expired' WHERE id=?",
                         (entry.id,),
                     )
-                    return self._read(conn, "id=?", (entry.id,)), False
+                    return self._required(conn, entry.id), False
                 cursor = conn.execute(
                     """UPDATE approvals SET state='EXECUTING',attempts=1,first_at=?,deadline=?
                          WHERE id=? AND state='PENDING' AND attempts=0 AND expires>?""",
                     (now, now + 120, entry.id, now),
                 )
-            return self._read(conn, "id=?", (entry.id,)), cursor.rowcount == 1
+            return self._required(conn, entry.id), cursor.rowcount == 1
 
     def settle(
         self, entry: Entry, outcome: str, receipt: dict | None = None, after: int | None = None
@@ -209,4 +227,4 @@ class Ledger:
                     entry.attempts,
                 ),
             )
-            return self._read(conn, "id=?", (entry.id,))
+            return self._required(conn, entry.id)

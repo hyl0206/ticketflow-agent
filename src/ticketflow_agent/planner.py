@@ -4,10 +4,9 @@ import asyncio
 import json
 import os
 from dataclasses import dataclass, field
-from typing import Protocol
+from typing import Any, Protocol
 
 from openai import APIError, AsyncOpenAI
-from pydantic import ValidationError
 
 from .client import Failure
 from .config import Settings
@@ -108,7 +107,7 @@ def functions() -> list[dict]:
     ]
 
 
-def decode(name: str, arguments: str) -> Read:
+def model_json(value: str, limit: int = 16384):
     def unique(pairs):
         obj = {}
         for k, v in pairs:
@@ -117,10 +116,19 @@ def decode(name: str, arguments: str) -> Read:
             obj[k] = v
         return obj
 
+    if not isinstance(value, str) or len(value) > limit:
+        raise ValueError
     try:
-        if len(arguments) > 8192:
-            raise ValueError
-        return TOOLS[name].model_validate(json.loads(arguments, object_pairs_hook=unique))
+        data = json.loads(value, object_pairs_hook=unique)
+        json.dumps(data, ensure_ascii=False, allow_nan=False).encode("utf8")
+        return data
+    except RecursionError:
+        raise ValueError from None
+
+
+def decode(name: str, arguments: str) -> Read:
+    try:
+        return TOOLS[name].model_validate(model_json(arguments, 8192))
     except (KeyError, TypeError, ValueError, RecursionError):
         raise Failure("invalid", "MODEL_ARGS") from None
 
@@ -172,7 +180,7 @@ class GPT:
             )
         instructions = INSTRUCTIONS
         schema = Finish
-        extra = {}
+        extra: dict[str, Any] = {}
         if single:
             schema = Batch
             instructions += (
@@ -240,14 +248,14 @@ class GPT:
             frame.transcript.pending_id = call.call_id
             return decision
         try:
-            return Finish.model_validate_json(result.output_text)
-        except ValidationError:
+            return Finish.model_validate(model_json(result.output_text))
+        except ValueError:
             raise Failure("invalid", "MODEL_FORMAT") from None
 
     async def batch(self, frame: Frame) -> list[Decision]:
         result = await self._request(frame, True)
         try:
-            batch = Batch.model_validate_json(result.output_text)
+            batch = Batch.model_validate(model_json(result.output_text))
             if len(batch.calls) > 4 or any(o.type == "function_call" for o in result.output):
                 raise ValueError
             return [*(decode(c.name, c.arguments) for c in batch.calls), batch.finish]

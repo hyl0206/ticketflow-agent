@@ -6,7 +6,7 @@ import time
 from typing import Any
 
 import httpx
-from pydantic import TypeAdapter, ValidationError
+from pydantic import BaseModel, TypeAdapter, ValidationError
 
 from .config import Settings
 from .contracts import (
@@ -45,7 +45,7 @@ class Failure(Exception):
             "denied": "工单不存在或当前身份无法访问。",
             "scope_limited": "当前身份无法用这个接口核实本人范围，请提供数字工单 ID 或标题。",
             "reauth": "身份无效或过期，请重新登录。",
-            "rate_limited": f"请求过于频繁，请{str(self.retry_after) + ' 秒后' if self.retry_after else '稍后'}再试。",
+            "rate_limited": f"请求过于频繁，请{'等待 ' + str(self.retry_after) + ' 秒后' if self.retry_after else '稍后'}再试。",
             "invalid": "参数不符合工单接口要求，请核对后再试。",
             "budget": "已达到本轮调用上限，剩余信息尚未核实。",
             "repeat": "相同查询已执行，已停止重复调用。",
@@ -55,7 +55,7 @@ class Failure(Exception):
         }.get(self.outcome, "无法安全完成本次操作，请核对输入。")
 
 
-def project[T](schema: type[T], data: Any) -> T:
+def project[T: BaseModel](schema: type[T], data: Any) -> T:
     try:
         return schema.model_validate(data)
     except (ValueError, TypeError):
@@ -190,8 +190,12 @@ class TicketFlow:
         actor = self.actor
         if isinstance(call, Lookup):
             if call.mode == "detail":
+                if call.ticket_id is None:
+                    raise Failure("invalid")
                 return await self.detail(call.ticket_id)
             if call.mode == "number":
+                if call.ticket_no is None:
+                    raise Failure("invalid")
                 self._check_shortcut()
                 data, _ = await self._request(
                     f"{ROOT}/by-no/{call.ticket_no}/status", "number:" + digest(call.ticket_no)

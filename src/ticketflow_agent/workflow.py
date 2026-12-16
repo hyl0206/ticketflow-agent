@@ -4,7 +4,6 @@ import asyncio
 import hashlib
 import json
 import os
-import re
 import time
 from collections import deque
 from collections.abc import Callable
@@ -22,8 +21,8 @@ from .approvals import Entry, Ledger
 from .client import Failure, TicketFlow
 from .config import Settings
 from .contracts import Draft, History, Lookup, Overdue, Read, SearchSop, tool_name
-from .creation import assess, deliver, preview, result
-from .dialog import PRIORITIES, Facts, Finish, Intent, Memory, parse, plan, topic_of
+from .creation import assess, deliver, preview, result, revise
+from .dialog import Facts, Finish, Intent, Memory, parse, plan, topic_of
 from .planner import GPT, Conversation, Decision, Frame, Offline, Planner
 from .privacy import scrub
 from .retrieval import Knowledge, codes
@@ -52,7 +51,9 @@ def guard(call: Read, i: Intent, f: Facts):
         if i.risks and i.page == call.page:
             return
     elif isinstance(call, Lookup) and call.mode == "find":
-        if (call.page or 1) != i.page and not i.number:
+        if not i.lookup:
+            raise Failure("denied", "UNREQUESTED_LOOKUP")
+        if (call.page or 1) != (1 if i.number else i.page):
             raise Failure("invalid")
         if call.keyword:
             owner_title = f.detail["title"] if f.detail else ""
@@ -68,7 +69,8 @@ def guard(call: Read, i: Intent, f: Facts):
         if call.ticket_no == i.number:
             return
     elif call.ticket_id == f.target(i):
-        return
+        if not isinstance(call, History) or call.mode == i.history:
+            return
     raise Failure("denied", "UNBOUND_TARGET")
 
 
@@ -84,7 +86,7 @@ class Turn:
     edited: Draft | None = None
     decision: str | None = None
     retry: bool = False
-    intent: Intent | None = None
+    intent: Intent = field(init=False)
     facts: Facts = field(default_factory=Facts)
     transcript: Conversation = field(default_factory=Conversation)
     queue: deque[Decision] = field(default_factory=deque)
@@ -118,7 +120,10 @@ class Turn:
 
     async def read(self, call: Read):
         f = self.facts
-        if any(c == call for c in f.calls):
+        # A null page and page 1 refer to the same Java read.
+        if isinstance(call, Lookup) and call.mode == "find" and call.page is None:
+            call = call.model_copy(update={"page": 1})
+        if call in f.calls:
             raise Failure("repeat")
         if len(f.calls) >= self.settings.tool_limit:
             raise Failure("budget")
@@ -163,7 +168,12 @@ async def begin(state: Memory, runtime: Runtime[Turn]):
     if t.edited:
         t.intent.create = True
         t.intent.target = state.get("selected")
-        t.intent.keyword = state.get("topic")
+        t.intent.priority = t.edited.priority
+        t.intent.keyword = topic_of(t.edited.title) or state.get("topic")
+        t.intent.advice = False
+        t.intent.text_only = False
+        t.intent.listing = False
+        t.intent.history = None
         t.intent.lookup = True
     return {"seq": state.get("seq", 0) + 1}
 
@@ -204,6 +214,8 @@ async def read(state: Memory, runtime: Runtime[Turn]):
     t = runtime.context
     t.trace.nodes.append("read")
     try:
+        if not t.call:
+            raise Failure("invalid")
         await t.read(t.call)
     except Failure as exc:
         t.error = exc
@@ -220,12 +232,14 @@ def reply(state: Memory, runtime: Runtime[Turn]):
 def prepare(state: Memory, runtime: Runtime[Turn]):
     t = runtime.context
     t.trace.nodes.append("prepare")
+    if not t.finish or t.finish.action != "draft":
+        raise Failure("invalid")
     t.response = assess(t.intent, t.facts, t.finish, t.client.actor.may_create, t.edited)
     memory = remember(t.intent, t.facts, t.response, state)
     if t.response.outcome == "pending":
         try:
             t.entry = t.ledger.prepare(
-                t.thread, t.client.actor.id, state["seq"], Draft(**t.response.draft)
+                t.thread, t.client.actor.id, state["seq"], Draft.model_validate(t.response.draft)
             )
             t.response = preview(t.response, t.entry)
             memory.update(pending=t.entry.id, revision=t.entry.revision)
@@ -256,6 +270,8 @@ def review(state: Memory, runtime: Runtime[Turn]):
 async def execute(state: Memory, runtime: Runtime[Turn]):
     t = runtime.context
     t.trace.nodes.append("execute")
+    if not t.entry or t.decision != "approve":
+        raise Failure("denied")
     t.response, t.entry = await deliver(t.client, t.ledger, t.entry, recover=False)
     t.retry = t.response is None
     return {"pending": t.entry.id if t.retry else None}
@@ -296,7 +312,8 @@ def after_execute(state: Memory, runtime: Runtime[Turn]):
 
 
 def compile_graph(checkpointer):
-    graph = StateGraph(Memory, context_schema=Turn)
+    # ty does not recognize LangGraph's structural TypedDict protocol (PEP 589).
+    graph = StateGraph(Memory, context_schema=Turn)  # ty: ignore[invalid-argument-type]
     for node in (begin, decide, read, reply, prepare, review, execute, recover):
         graph.add_node(node.__name__, node)
     graph.add_conditional_edges(START, start_route, ["begin", "recover"])
@@ -373,6 +390,8 @@ class Engine:
             await self.graph.ainvoke(Command(resume=action), config, context=t, durability="sync")
         else:
             return result(entry)
+        if t.response is None:
+            raise Failure("unknown")
         return t.response
 
     async def message(self, client: TicketFlow, sid: str, text: str) -> Reply:
@@ -383,18 +402,16 @@ class Engine:
                 old = self.ledger.active(thread)
                 if old and old.state == "PENDING":
                     # Natural language can invalidate but can never approve a request.
-                    if (
-                        re.search(PRIORITIES, text)
-                        and re.search(r"改|改为|调整|换成|就行|换为", text)
-                        and not re.search(r"查|另|取消|[0-9]", text)
-                    ):
-                        t.edited = old.snapshot()
+                    if old.expires > self.ledger.clock():
+                        t.edited = revise(text, old.snapshot())
                     await self._resume(self.new_turn(client, thread), old, "invalidated")
                 if old and old.state in {"EXECUTING", "UNKNOWN"} and parse(text, {}).create:
                     return say("unknown", "原请求待核实，无法换键提交，请先核实原单。")
                 await self.graph.ainvoke({}, graph_config(thread), context=t, durability="sync")
         except TimeoutError:
             return say("unavailable", "本次查询超时，结果未核实。")
+        if t.response is None:
+            raise Failure("unknown")
         return t.response
 
     async def decision(self, client: TicketFlow, opaque: str, choice: str) -> Reply:
@@ -426,7 +443,9 @@ async def engine(
         else:
             planner = Offline()
     try:
-        async with aiosqlite.connect(settings.data_dir / "memory.sqlite") as conn:
+        path = settings.data_dir / "memory.sqlite"
+        path.touch(mode=0o600, exist_ok=True)
+        async with aiosqlite.connect(path) as conn:
             saver = AsyncSqliteSaver(conn)
             await saver.setup()
             yield Engine(settings, compile_graph(saver), planner, observer, clock)
