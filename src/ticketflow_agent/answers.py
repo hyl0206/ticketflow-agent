@@ -71,6 +71,11 @@ def render(i: Intent, f: Facts, finish: Finish | None, error: Failure | None) ->
         # Do not return earlier evidence across an authentication or ownership failure.
         prefix = "" if error.outcome in {"denied", "reauth", "scope_limited"} else fact
         return say(error.outcome, prefix + error.explain())
+    if i.missing_draft:
+        return say(
+            "clarify",
+            "请再说明要报修的设备和当前症状。只有本会话上一轮的完整简短草稿可以直接转成待确认预览。",
+        )
     if i.invalid:
         return say("invalid", "请核对正整数工单 ID 或 TK 单号的格式与日期。")
     if i.ambiguous:
@@ -150,13 +155,22 @@ def render(i: Intent, f: Facts, finish: Finish | None, error: Failure | None) ->
 
 def remember(i: Intent, f: Facts, r: Reply, old: Memory) -> Memory:
     refs = [{"id": row["id"], "title": row["title"]} for row in r.candidates]
+    # A prose-only draft has no ledger entry. Keep only a short, sanitised symptom,
+    # and never promote old-ticket placeholders or truncate a long draft into a real one.
+    waiting = r.outcome if r.outcome in ("choose", "priority") else None
+    symptom = excerpt(i.text) if r.outcome == "priority" else ""
+    if r.outcome == "draft" and r.draft and i.keyword and not f.detail:
+        value = r.draft.get("description", "")
+        if value and value == excerpt(value) and "[已隐藏]" not in value:
+            waiting = "draft"
+            symptom = value
     return Memory(
         selected=f.detail["id"] if f.detail and r.outcome not in ("denied", "reauth") else None,
         candidates=refs,
         topic=i.keyword,
         number=f.number["ticketNo"] if f.number else None,
-        waiting=r.outcome if r.outcome in ("choose", "priority") else None,
-        symptom=excerpt(i.text) if r.outcome == "priority" else "",
+        waiting=waiting,
+        symptom=symptom,
         last_priority=i.priority,
         citations=r.citations,
         revision=old.get("revision", 0),

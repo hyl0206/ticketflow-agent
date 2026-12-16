@@ -89,11 +89,13 @@ class Intent:
     invalid: bool = False
     ambiguous: bool = False
     continuation: bool = False
+    missing_draft: bool = False
 
     @property
     def direct(self) -> bool:
         return bool(
-            self.risks
+            self.missing_draft
+            or self.risks
             or self.number
             or self.invalid
             or self.ambiguous
@@ -143,6 +145,45 @@ def select_candidate(text: str, candidates: list[dict]) -> int | None:
     return matches[0] if len(matches) == 1 else None
 
 
+def draft_followup(text: str, intent: Intent, memory: Memory) -> Intent | None:
+    """Only a clear reference to the preceding concise draft may reuse symptom evidence."""
+    if "草稿" not in text or not has(r"提交|送出|报修|报障|新建|建单|提单", text):
+        return None
+    if intent.keyword and not has("刚才|上面|之前|那份|这份|那个|这个", text):
+        return None
+    if has(r"不要|不用|先别|只写|暂不|仅|别|无需|只要|先写|只替|只帮", text):
+        return None
+    # Don't combine new facts, uncertain questions, a new target, or a different subject.
+    safe = re.fullmatch(
+        r"(?:请|帮我|把|将|刚才|刚刚|之前|上面|刚写|拟好|那份|这份|这个|那个|"
+        r"上述|这张|那张|的|工单|草稿|按|用|以|实际|正式|现在|优先级|设为|改为|"
+        r"LOW|MEDIUM|HIGH|URGENT|提交|送出|报修|报障|新建|建单|提单|吧|[。！.，,！!\s])+",
+        text,
+        re.I,
+    )
+    symptom = memory.get("symptom", "")
+    if (
+        not safe
+        or not symptom
+        or not memory.get("topic")
+        or memory.get("waiting") != "draft"
+        or intent.ambiguous
+        or intent.invalid
+        or intent.target
+        or intent.number
+    ):
+        return Intent(text=text, missing_draft=True)
+    priority = intent.priority or cast(Priority | None, memory.get("last_priority"))
+    return Intent(
+        text=f"{symptom}。按 {priority or ''} 报修。",
+        keyword=memory.get("topic"),
+        priority=priority,
+        create=True,
+        lookup=True,
+        continuation=True,
+    )
+
+
 def parse(text: str, memory: Memory) -> Intent:
     long_ids = explicit_ids(text)
     text = scrub(text).strip()
@@ -178,6 +219,8 @@ def parse(text: str, memory: Memory) -> Intent:
     if match := re.search(PRIORITIES, text):
         i.priority = cast(Priority, match[1].upper())
     i.keyword = topic_of(text)
+    if followup := draft_followup(text, i, memory):
+        return followup
     i.summary = has(r"摘要|概括|总结|描述是什么|具体问题", text)
     i.explanation = has(EXPLAIN, text)
     if has(RECENT, text):
@@ -228,6 +271,14 @@ def parse(text: str, memory: Memory) -> Intent:
         or i.listing
         or (i.keyword and has(STATUS, text))
     )
+    if i.text_only and not (
+        i.target
+        or i.number
+        or i.proceed
+        or i.listing
+        or has(r"原单|上次|之前|先查|查一下|帮我查|查下", text)
+    ):
+        i.lookup = False
     i.advice = bool(
         has(SOP, text)
         or (

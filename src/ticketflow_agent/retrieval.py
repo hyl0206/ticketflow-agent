@@ -215,6 +215,29 @@ def applicable(a: Article, query: str) -> bool:
     return bool(re.search(context, query, re.I) and re.search(symptom, query, re.I))
 
 
+def attempted_new_code(text: str) -> bool:
+    """Only affirm past attempts when both actions are stated, never from an instruction."""
+    if re.search(
+        r"未|没有|没(?:有|做|换|试|重试|校时|用)|还没|尚未|建议|计划|准备|打算|"
+        r"想先|要不要|如何|怎么|是否|能否|应该|能不能|需要先|假如|如果.*校时",
+        text,
+    ):
+        return False
+    adjusted = re.search(r"(?:已(?:经)?|刚(?:刚)?)校时|校时(?:后|过|了)|核对(?:了|过).*时间", text)
+    replaced = re.search(
+        r"(?:换(?:了|过|成)|已(?:经)?换(?:用)?|用(?:了|过)|使用了)(?:一枚|一个)?新(?:的)?(?:验证码|动态码|码)",
+        text,
+    )
+    return bool(adjusted and replaced)
+
+
+def stop_condition(key: str, text: str) -> bool:
+    if key == "KB-01":
+        # A negated state does not trigger an immediate halt. A second affirmative still can.
+        text = re.sub(r"(?:并)?(?:没有|未曾|并未|未|没|不)(?:被)?(?:锁定|冻结|上锁|锁住)", "", text)
+    return bool(re.search(POLICY[key][2], text, re.I))
+
+
 @dataclass(frozen=True)
 class Guidance:
     outcome: str
@@ -274,13 +297,9 @@ class Knowledge:
             return Guidance("clarify", "有多个适用方向，请先说明当前最需要排查的一个症状。")
         a = matches[0]
         prefix = f"当前自查 [{a.key}] "
-        if re.search(POLICY[a.key][2], raw, re.I):
+        if stop_condition(a.key, raw):
             return Guidance("stop", prefix + a.stop + "请暂停操作并联系 IT 支持。", a.key)
-        if (
-            a.key == "KB-01"
-            and re.search("校时|核对.*时间", raw)
-            and re.search("新码|新.*验证码|重试", raw)
-        ):
+        if a.key == "KB-01" and attempted_new_code(raw):
             return Guidance(
                 "advice",
                 prefix + "已尝试过校时与换码，不建议反复尝试。" + a.report + "请勿提供验证码。",

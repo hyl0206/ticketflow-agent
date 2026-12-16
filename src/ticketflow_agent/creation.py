@@ -10,7 +10,7 @@ from .answers import ACTIVE, LABEL, Reply, choices, describe, say
 from .approvals import Entry, Ledger
 from .client import Failure, TicketFlow
 from .contracts import Draft
-from .dialog import CREATE, PRIORITIES, Facts, Finish, Intent, has, topic_of
+from .dialog import CREATE, PRIORITIES, TEXT_ONLY, Facts, Finish, Intent, has, topic_of
 from .privacy import excerpt, scrub
 from .retrieval import codes
 
@@ -52,12 +52,25 @@ def description(i: Intent, f: Facts, finish: Finish) -> tuple[str, str]:
         part = re.sub(PRIORITIES, "", part).strip(" .")
         if not part or has(r"确认|直接发|查.*手册|如果|优先级|那张|密码|令牌|口令|密钥", part):
             continue
+        if has(TEXT_ONLY, part):
+            # Never take a request to write prose as an observed fault.
+            if "：" in part:
+                part = part.split("：", 1)[1].strip()
+            elif topic_of(part) and re.search(r"帮我|先写|替我|只写|请写", part):
+                part = re.split(r"帮我|先写|替我|只写|请写", part, maxsplit=1)[0].strip()
+            else:
+                continue
         if has(CREATE, part):
             part = re.split(r"(?:帮我|请|按|我要)?(?:" + CREATE + ")", part, maxsplit=1)[0].strip()
         if len(part) >= 3:
             fragments.append(part)
     text = "，".join(fragments)
-    if finish.description and finish.description in i.text and len(finish.description) >= 5:
+    if (
+        finish.description
+        and finish.description in i.text
+        and len(finish.description) >= 5
+        and not has(TEXT_ONLY + "|" + CREATE + r"|确认|提交", finish.description)
+    ):
         text = finish.description
     if not text and f.detail:
         text = f.detail["title"] + "，用户反馈问题复发"
@@ -65,7 +78,12 @@ def description(i: Intent, f: Facts, finish: Finish) -> tuple[str, str]:
     title = keyword + (" 报错 " + code if code else " 故障")
     if fragments and not code and keyword in fragments[0] and len(fragments[0]) <= 80:
         title = fragments[0]
-    if finish.title and finish.title in i.text and keyword in finish.title:
+    if (
+        finish.title
+        and finish.title in i.text
+        and keyword in finish.title
+        and not has(TEXT_ONLY + "|" + CREATE + r"|确认|提交", finish.title)
+    ):
         title = finish.title
     if f.detail:
         text += f"。原工单 #{f.detail['id']} {LABEL[f.detail['status']]}。"
