@@ -1,0 +1,26 @@
+........................................................................ [ 45%]
+........................................................................ [ 91%]
+..............                                                           [100%]
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.12.14-final-0 _______________
+
+Name                                Stmts   Miss  Cover   Missing
+-----------------------------------------------------------------
+src/ticketflow_agent/__init__.py        0      0   100%
+src/ticketflow_agent/answers.py        91      7    92%   75, 77, 92, 118, 125, 133, 145
+src/ticketflow_agent/api.py            88      5    94%   30, 46, 91, 154-156
+src/ticketflow_agent/approvals.py     111      9    92%   67, 69-70, 124, 143, 160, 163, 183-187
+src/ticketflow_agent/client.py        163     13    92%   75, 105, 127, 130, 133, 155, 180, 201, 211, 229, 242-243, 263
+src/ticketflow_agent/config.py         34      1    97%   36
+src/ticketflow_agent/contracts.py     120      2    98%   55, 151
+src/ticketflow_agent/creation.py      121     15    88%   38, 40, 46, 59, 61, 66, 73, 76, 78, 84, 86, 102, 108-109, 160
+src/ticketflow_agent/dialog.py        195     11    94%   145-146, 156, 158, 162-163, 218, 259, 285-287
+src/ticketflow_agent/planner.py       148     18    88%   122, 152, 177-178, 208-210, 221, 244-245, 248-255
+src/ticketflow_agent/privacy.py         7      0   100%
+src/ticketflow_agent/retrieval.py     141      4    97%   51, 85, 241, 260
+src/ticketflow_agent/sandbox.py       116      5    96%   108, 138, 141, 156, 160
+src/ticketflow_agent/telemetry.py      27      1    96%   17
+src/ticketflow_agent/workflow.py      330     22    93%   49, 56, 63, 65, 114, 183, 232-233, 248, 268, 273-277, 333, 366, 372, 396-397, 425, 435
+-----------------------------------------------------------------
+TOTAL                                1692    113    93%
+158 passed in 12.97s

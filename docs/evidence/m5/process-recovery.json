@@ -1,0 +1,60 @@
+{
+  "java": "470595cfdb2d6fcd0559f2a9c8a040e3cfb59c30",
+  "model": "mock",
+  "fault": "real test process exits after Java 201; virtual elapsed time",
+  "experiments": [
+    {
+      "simulated_elapsed_seconds": 10,
+      "first_process": {
+        "exit_code": 73,
+        "status": 201,
+        "trace_id": "0af547bd64ff4e69aae61b566c59bb64",
+        "key_hash": "706fe8ea51174167",
+        "ticket_id": 540
+      },
+      "new_process": {
+        "exit_code": 0,
+        "outcome": "replayed",
+        "posts": [
+          {
+            "method": "POST",
+            "op": "create",
+            "key_hash": "706fe8ea51174167",
+            "status": 200,
+            "trace_id": "e219364612944a85a50b1036d36e3b65",
+            "elapsed_ms": 14.858,
+            "replayed": true,
+            "ticket_id": 540
+          }
+        ]
+      },
+      "mysql_delta": {
+        "tickets": 1,
+        "create_audit": 1,
+        "created_outbox": 1,
+        "idempotency": 1
+      }
+    },
+    {
+      "simulated_elapsed_seconds": 180,
+      "first_process": {
+        "exit_code": 73,
+        "status": 201,
+        "trace_id": "cd52182ec8104bea984ad1e51be05678",
+        "key_hash": "70d79b43a925fced",
+        "ticket_id": 558
+      },
+      "new_process": {
+        "exit_code": 0,
+        "outcome": "unknown",
+        "posts": []
+      },
+      "mysql_delta": {
+        "tickets": 1,
+        "create_audit": 1,
+        "created_outbox": 1,
+        "idempotency": 1
+      }
+    }
+  ]
+}
