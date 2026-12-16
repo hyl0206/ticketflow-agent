@@ -4,6 +4,8 @@ import asyncio
 import hashlib
 import json
 import os
+import re
+import time
 from collections import deque
 from collections.abc import Callable
 from contextlib import asynccontextmanager
@@ -13,12 +15,15 @@ import aiosqlite
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.runtime import Runtime
+from langgraph.types import Command, interrupt
 
 from .answers import Reply, remember, render, say
+from .approvals import Entry, Ledger
 from .client import Failure, TicketFlow
 from .config import Settings
-from .contracts import History, Lookup, Overdue, Read, SearchSop, tool_name
-from .dialog import Facts, Finish, Intent, Memory, parse, plan, topic_of
+from .contracts import Draft, History, Lookup, Overdue, Read, SearchSop, tool_name
+from .creation import assess, deliver, preview, result
+from .dialog import PRIORITIES, Facts, Finish, Intent, Memory, parse, plan, topic_of
 from .planner import GPT, Conversation, Decision, Frame, Offline, Planner
 from .privacy import scrub
 from .retrieval import Knowledge, codes
@@ -73,6 +78,12 @@ class Turn:
     planner: Planner
     text: str
     kb: Knowledge
+    ledger: Ledger
+    thread: str
+    entry: Entry | None = None
+    edited: Draft | None = None
+    decision: str | None = None
+    retry: bool = False
     intent: Intent | None = None
     facts: Facts = field(default_factory=Facts)
     transcript: Conversation = field(default_factory=Conversation)
@@ -149,6 +160,11 @@ async def begin(state: Memory, runtime: Runtime[Turn]):
     t = runtime.context
     t.trace.nodes.append("begin")
     t.intent = parse(t.text, state)
+    if t.edited:
+        t.intent.create = True
+        t.intent.target = state.get("selected")
+        t.intent.keyword = state.get("topic")
+        t.intent.lookup = True
     return {"seq": state.get("seq", 0) + 1}
 
 
@@ -171,7 +187,17 @@ async def decide(state: Memory, runtime: Runtime[Turn]):
 
 
 def route(state: Memory, runtime: Runtime[Turn]):
-    return "read" if runtime.context.call is not None else "reply"
+    t = runtime.context
+    if t.call is not None:
+        return "read"
+    if (
+        not t.error
+        and t.finish
+        and t.finish.action == "draft"
+        and (t.intent.create or t.intent.text_only)
+    ):
+        return "prepare"
+    return "reply"
 
 
 async def read(state: Memory, runtime: Runtime[Turn]):
@@ -191,26 +217,118 @@ def reply(state: Memory, runtime: Runtime[Turn]):
     return remember(t.intent, t.facts, t.response, state)
 
 
+def prepare(state: Memory, runtime: Runtime[Turn]):
+    t = runtime.context
+    t.trace.nodes.append("prepare")
+    t.response = assess(t.intent, t.facts, t.finish, t.client.actor.may_create, t.edited)
+    memory = remember(t.intent, t.facts, t.response, state)
+    if t.response.outcome == "pending":
+        try:
+            t.entry = t.ledger.prepare(
+                t.thread, t.client.actor.id, state["seq"], Draft(**t.response.draft)
+            )
+            t.response = preview(t.response, t.entry)
+            memory.update(pending=t.entry.id, revision=t.entry.revision)
+        except Failure as exc:
+            t.response = say(exc.outcome, exc.explain())
+    return memory
+
+
+def review(state: Memory, runtime: Runtime[Turn]):
+    # This node is restarted on resume. No DB or HTTP side effects before interrupt.
+    t = runtime.context
+    t.trace.nodes.append("review")
+    choice = interrupt({"kind": "review", "revision": state["revision"]})
+    if (
+        not t.entry
+        or t.entry.id != state["pending"]
+        or t.thread != t.entry.thread
+        or choice != t.decision
+    ):
+        raise Failure("denied")
+    if choice != "approve":
+        t.entry = t.ledger.discard(t.entry, choice)
+        t.response = result(t.entry)
+        return {"pending": None}
+    return {}
+
+
+async def execute(state: Memory, runtime: Runtime[Turn]):
+    t = runtime.context
+    t.trace.nodes.append("execute")
+    t.response, t.entry = await deliver(t.client, t.ledger, t.entry, recover=False)
+    t.retry = t.response is None
+    return {"pending": t.entry.id if t.retry else None}
+
+
+async def recover(state: Memory, runtime: Runtime[Turn]):
+    t = runtime.context
+    t.trace.nodes.append("recover")
+    if t.decision != "approve" or not t.entry or t.entry.state != "EXECUTING":
+        raise Failure("denied")
+    await asyncio.sleep(t.settings.recovery_backoff)
+    try:
+        current = await t.client.authenticate()
+        if current.id != t.entry.owner or not current.may_create:
+            raise Failure("denied")
+    except Failure:
+        t.entry = t.ledger.settle(t.entry, "unknown")
+        t.response = result(t.entry)
+        return {"pending": None}
+    t.response, t.entry = await deliver(t.client, t.ledger, t.entry, recover=True)
+    return {"pending": None}
+
+
+def start_route(state: Memory, runtime: Runtime[Turn]):
+    return "recover" if runtime.context.retry else "begin"
+
+
+def after_prepare(state: Memory):
+    return "review" if state.get("pending") else END
+
+
+def after_review(state: Memory, runtime: Runtime[Turn]):
+    return "execute" if runtime.context.decision == "approve" else END
+
+
+def after_execute(state: Memory, runtime: Runtime[Turn]):
+    return "recover" if runtime.context.retry else END
+
+
 def compile_graph(checkpointer):
     graph = StateGraph(Memory, context_schema=Turn)
-    for node in (begin, decide, read, reply):
+    for node in (begin, decide, read, reply, prepare, review, execute, recover):
         graph.add_node(node.__name__, node)
-    graph.add_edge(START, "begin")
+    graph.add_conditional_edges(START, start_route, ["begin", "recover"])
     graph.add_edge("begin", "decide")
-    graph.add_conditional_edges("decide", route, ["read", "reply"])
+    graph.add_conditional_edges("decide", route, ["read", "reply", "prepare"])
     graph.add_edge("read", "decide")
     graph.add_edge("reply", END)
+    graph.add_conditional_edges("prepare", after_prepare, ["review", END])
+    graph.add_conditional_edges("review", after_review, ["execute", END])
+    graph.add_conditional_edges("execute", after_execute, ["recover", END])
+    graph.add_edge("recover", END)
     return graph.compile(checkpointer=checkpointer)
+
+
+def graph_config(thread: str):
+    return {"configurable": {"thread_id": thread}, "recursion_limit": 24}
 
 
 class Engine:
     """Single worker. The lock stripe bounds memory even under many unknown session IDs."""
 
     def __init__(
-        self, settings: Settings, graph, planner: Planner, observer: Callable | None = None
+        self,
+        settings: Settings,
+        graph,
+        planner: Planner,
+        observer: Callable | None = None,
+        clock=time.time,
     ):
         self.settings, self.graph, self.planner = settings, graph, planner
         self.observer = observer
+        self.ledger = Ledger(settings.data_dir / "actions.sqlite", clock)
         if settings.search_method != "bm25" and not settings.vector_path:
             raise ValueError("向量模式需要 VECTOR_PATH")
         self.kb = Knowledge(vector_path=settings.vector_path)
@@ -237,20 +355,68 @@ class Engine:
             with os.fdopen(fd, "a") as output:
                 output.write(line)
 
+    def new_turn(self, client: TicketFlow, thread: str, text: str = ""):
+        return Turn(client, self.planner, text, self.kb, self.ledger, thread)
+
+    async def _resume(self, t: Turn, entry: Entry, action: str) -> Reply:
+        t.entry, t.decision = entry, action
+        config = graph_config(t.thread)
+        if entry.state == "EXECUTING":
+            if action != "approve":
+                return say("unknown", "操作可能已提交，无法撤回，请先核实。")
+            t.retry = True
+            await self.graph.ainvoke({}, config, context=t, durability="sync")
+        elif entry.state == "PENDING":
+            snapshot = await self.graph.aget_state(config)
+            if snapshot.values.get("pending") != entry.id or "review" not in snapshot.next:
+                return result(self.ledger.discard(entry, "invalidated"))
+            await self.graph.ainvoke(Command(resume=action), config, context=t, durability="sync")
+        else:
+            return result(entry)
+        return t.response
+
     async def message(self, client: TicketFlow, sid: str, text: str) -> Reply:
         thread = thread_for(client.actor.id, sid)
-        t = Turn(client, self.planner, text, self.kb)
-        config = {"configurable": {"thread_id": thread}, "recursion_limit": 20}
+        t = self.new_turn(client, thread, text)
         try:
             async with asyncio.timeout(self.settings.turn_timeout), self.lock(thread):
-                await self.graph.ainvoke({}, config, context=t, durability="sync")
+                old = self.ledger.active(thread)
+                if old and old.state == "PENDING":
+                    # Natural language can invalidate but can never approve a request.
+                    if (
+                        re.search(PRIORITIES, text)
+                        and re.search(r"改|改为|调整|换成|就行|换为", text)
+                        and not re.search(r"查|另|取消|[0-9]", text)
+                    ):
+                        t.edited = old.snapshot()
+                    await self._resume(self.new_turn(client, thread), old, "invalidated")
+                if old and old.state in {"EXECUTING", "UNKNOWN"} and parse(text, {}).create:
+                    return say("unknown", "原请求待核实，无法换键提交，请先核实原单。")
+                await self.graph.ainvoke({}, graph_config(thread), context=t, durability="sync")
         except TimeoutError:
             return say("unavailable", "本次查询超时，结果未核实。")
         return t.response
 
+    async def decision(self, client: TicketFlow, opaque: str, choice: str) -> Reply:
+        entry = self.ledger.owned(opaque, client.actor.id)
+        async with self.lock(entry.thread):
+            entry = self.ledger.owned(opaque, client.actor.id)
+            if not client.actor.may_create:
+                if entry.state == "PENDING":
+                    self.ledger.discard(entry, "denied")
+                raise Failure("denied")
+            if entry.state == "PENDING" and entry.expires <= self.ledger.clock():
+                choice = "expired"
+            elif choice == "cancel":
+                choice = "cancelled"
+            t = self.new_turn(client, entry.thread)
+            return await self._resume(t, entry, choice)
+
 
 @asynccontextmanager
-async def engine(settings: Settings, planner: Planner | None = None, observer=None):
+async def engine(
+    settings: Settings, planner: Planner | None = None, observer=None, clock=time.time
+):
     settings.data_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
     real = None
     if planner is None:
@@ -263,7 +429,7 @@ async def engine(settings: Settings, planner: Planner | None = None, observer=No
         async with aiosqlite.connect(settings.data_dir / "memory.sqlite") as conn:
             saver = AsyncSqliteSaver(conn)
             await saver.setup()
-            yield Engine(settings, compile_graph(saver), planner, observer)
+            yield Engine(settings, compile_graph(saver), planner, observer, clock)
     finally:
         if real:
             await real.client.close()

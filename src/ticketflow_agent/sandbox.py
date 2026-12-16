@@ -1,9 +1,12 @@
 """In-process, synthetic D20 HTTP double. Never connected to a personal Java service."""
 
+import hashlib
 import re
 import uuid
 
 import httpx
+
+from .contracts import Draft
 
 ROLES = {"A": ["USER"], "B": ["USER"], "C": ["USER", "AGENT"], "D": ["ADMIN"], "E": ["AGENT"]}
 IDS = {"A": 7, "B": 8, "C": 9, "D": 10, "E": 11}
@@ -51,12 +54,19 @@ def paged(items, params):
     }
 
 
+class SimulatedCrash(RuntimeError):
+    """Stop between the remote commit and the local completion record."""
+
+
 class Sandbox:
     """Implements actual projection, filtering and role union, not responses keyed by test ID."""
 
     def __init__(self, fault: str = "default"):
         self.fault = fault
         self.roles = {k: list(v) for k, v in ROLES.items()}
+        self.posts = []
+        self.reserved = {}
+        self.outbox = []
         self.tickets = {}
         self.operations = {}
         self.requests: list[tuple[str, str]] = []
@@ -92,6 +102,8 @@ class Sandbox:
         uid, roles = IDS[alias], self.roles[alias]
         if path == "/api/auth/me":
             return response({"id": uid, "roles": roles, "username": "synthetic"})
+        if request.method == "POST" and path == "/api/tickets":
+            return self.create(request, uid, roles)
         if request.method != "GET":
             return response(None, 405, "METHOD_NOT_ALLOWED")
         visible = {
@@ -138,3 +150,52 @@ class Sandbox:
         if self.fault == "read_timeout":
             raise httpx.ReadTimeout("simulated")
         return response(visible[i])
+
+    def create(self, request, uid, roles):
+        if not set(roles) & {"USER", "ADMIN"}:
+            return response(None, 403, "ACCESS_DENIED")
+        draft = Draft.model_validate_json(request.content)
+        key = request.headers["Idempotency-Key"]
+        if not key:
+            return response(None, 400, "INVALID_IDEMPOTENCY_KEY")
+        digest = hashlib.sha256(key.encode()).hexdigest()
+        self.posts.append({"owner": uid, "key_hash": digest[:16], "payload": draft.model_dump()})
+        scope = (uid, digest)
+        fault = self.fault
+        if fault == "mismatch":
+            self.reserved.setdefault(scope, ("preexisting-other-request", None))
+        if fault == "pending_once" and len(self.posts) == 1:
+            return response(None, 409, "IDEMPOTENCY_IN_PROGRESS")
+        if fault == "number_conflict" and len(self.posts) == 1:
+            return response(None, 409, "TICKET_NO_CONFLICT")
+        if fault == "rate_limited" or (fault == "lost_rate" and len(self.posts) == 2):
+            return response(None, 429, "RATE_LIMITED", {"Retry-After": "8"})
+        if fault == "pending_always":
+            return response(None, 409, "IDEMPOTENCY_IN_PROGRESS")
+        replay = scope in self.reserved
+        if replay:
+            fingerprint, i = self.reserved[scope]
+            if fingerprint != draft.fingerprint():
+                return response(None, 409, "IDEMPOTENCY_MISMATCH")
+        else:
+            i = max(self.tickets) + 1
+            self.tickets[i] = {
+                **draft.model_dump(),
+                "id": i,
+                "ticketNo": f"TK20261021{i:06X}",
+                "creatorId": uid,
+                "status": "OPEN",
+                "version": 0,
+                "assigneeId": None,
+                "createdAt": "2026-10-21T10:00:00",
+            }
+            self.reserved[scope] = (draft.fingerprint(), i)
+            self.operations[i] = ["CREATE"]
+            self.outbox.append(i)
+        if fault == "window_elapsed" and not replay:
+            raise SimulatedCrash("stop after remote commit")
+        if fault == "both_lost" or (fault in {"lost_response", "lost_rate"} and not replay):
+            self.tickets[i]["title"] = "由本人编辑后的标题"
+            raise httpx.ReadTimeout("discarded response")
+        headers = {} if fault == "bad_receipt" else {"Idempotency-Replayed": str(replay).lower()}
+        return response(self.tickets[i], 200 if replay else 201, headers=headers)

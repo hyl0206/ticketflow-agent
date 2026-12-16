@@ -1,0 +1,265 @@
+{
+  "java": "470595cfdb2d6fcd0559f2a9c8a040e3cfb59c30",
+  "stack": "isolated MySQL 8.4 / Redis 7.4 / RabbitMQ 4.2",
+  "model": "mock",
+  "fault": "proxy discards the actual 201 on first successful commit",
+  "concurrent_approvals": 2,
+  "before": {
+    "tickets": 6,
+    "create_audit": 6,
+    "created_outbox": 6,
+    "idempotency": 0
+  },
+  "after": {
+    "tickets": 7,
+    "create_audit": 7,
+    "created_outbox": 7,
+    "idempotency": 1
+  },
+  "delta": {
+    "tickets": 1,
+    "create_audit": 1,
+    "created_outbox": 1,
+    "idempotency": 1
+  },
+  "draft_matches_java": true,
+  "request_hash_matches_java": true,
+  "notifications_for_new_ticket": 1,
+  "inbox_verified": true,
+  "proxy_observed": [
+    {
+      "status": 201,
+      "trace_id": "d1607c506af5457eb1141b06dcaa6b08",
+      "replayed": "false",
+      "id": 17,
+      "ticketNo": "TK20261216620D20",
+      "key_hash": "aed6d6c60899e4fc",
+      "body_hash": "11b2a1968b56ff6a",
+      "request_hash": "1f25f0331dabea5e",
+      "drop": true
+    },
+    {
+      "status": 200,
+      "trace_id": "0f216b27132544b6b84028a7dc2bdc31",
+      "replayed": "true",
+      "id": 17,
+      "ticketNo": "TK20261216620D20",
+      "key_hash": "aed6d6c60899e4fc",
+      "body_hash": "11b2a1968b56ff6a",
+      "request_hash": "1f25f0331dabea5e",
+      "drop": false
+    }
+  ],
+  "agent_traces": [
+    {
+      "run_id": "b9eaa1a145cf42a48553ddcd12ac1912",
+      "http": [
+        {
+          "method": "GET",
+          "op": "me",
+          "status": 200,
+          "trace_id": "c7715aa3cd874c59bc90fa799fbfae3c",
+          "elapsed_ms": 19.78
+        },
+        {
+          "method": "GET",
+          "op": "find:VPN",
+          "status": 200,
+          "trace_id": "c1515361318047a2a2ce63cec4da60a4",
+          "elapsed_ms": 28.219
+        }
+      ],
+      "tools": [
+        {
+          "tool": "lookup_mine",
+          "args": {
+            "mode": "find",
+            "keyword": "VPN",
+            "page": 1
+          }
+        }
+      ],
+      "evidence": [
+        "me",
+        "find:VPN"
+      ],
+      "nodes": [
+        "begin",
+        "decide",
+        "read",
+        "decide",
+        "reply"
+      ],
+      "model_calls": 2,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cached_tokens": 0,
+      "elapsed_ms": 75.963,
+      "outcome": "choose",
+      "mode": "mock",
+      "strategy": "multi"
+    },
+    {
+      "run_id": "7d0d33fe45fe4beaa9d7a0ab2f9d13e4",
+      "http": [
+        {
+          "method": "GET",
+          "op": "me",
+          "status": 200,
+          "trace_id": "b00ea09ad86744119ffe546db15579b1",
+          "elapsed_ms": 6.857
+        },
+        {
+          "method": "GET",
+          "op": "find:VPN 登录",
+          "status": 200,
+          "trace_id": "501592da975e421db6aa3e606a1ba25b",
+          "elapsed_ms": 11.06
+        },
+        {
+          "method": "GET",
+          "op": "detail:10",
+          "status": 200,
+          "trace_id": "7f1fe60e906446c69782d9af9cb3d347",
+          "elapsed_ms": 5.908
+        }
+      ],
+      "tools": [
+        {
+          "tool": "lookup_mine",
+          "args": {
+            "mode": "find",
+            "keyword": "VPN 登录",
+            "page": 1
+          }
+        },
+        {
+          "tool": "lookup_mine",
+          "args": {
+            "mode": "detail",
+            "ticket_id": 10
+          }
+        },
+        {
+          "tool": "search_sop",
+          "args": {
+            "query": "~d4fe781fa99fc0e6"
+          },
+          "hits": [
+            {
+              "key": "KB-01",
+              "score": 16.99485
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        "me",
+        "find:VPN 登录",
+        "detail:10",
+        "sop",
+        "KB-01"
+      ],
+      "nodes": [
+        "begin",
+        "decide",
+        "read",
+        "decide",
+        "read",
+        "decide",
+        "read",
+        "decide",
+        "prepare",
+        "review"
+      ],
+      "model_calls": 4,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cached_tokens": 0,
+      "elapsed_ms": 49.672,
+      "outcome": "pending",
+      "mode": "mock",
+      "strategy": "multi"
+    },
+    {
+      "run_id": "4e68cad812224e0082d3f4875540c703",
+      "http": [
+        {
+          "method": "GET",
+          "op": "me",
+          "status": 200,
+          "trace_id": "74736b76ef3f4e2d8a181980eee87275",
+          "elapsed_ms": 8.017
+        },
+        {
+          "method": "POST",
+          "op": "create",
+          "key_hash": "aed6d6c60899e4fc",
+          "code": "TRANSPORT",
+          "elapsed_ms": 25.494
+        },
+        {
+          "method": "GET",
+          "op": "me",
+          "status": 200,
+          "trace_id": "87ee158a3e94403cb7f013a0bc9276bd",
+          "elapsed_ms": 6.913
+        },
+        {
+          "method": "POST",
+          "op": "create",
+          "key_hash": "aed6d6c60899e4fc",
+          "status": 200,
+          "trace_id": "0f216b27132544b6b84028a7dc2bdc31",
+          "elapsed_ms": 107.648,
+          "replayed": true,
+          "ticket_id": 17
+        }
+      ],
+      "tools": [],
+      "evidence": [
+        "me",
+        "me",
+        "create"
+      ],
+      "nodes": [
+        "review",
+        "execute",
+        "recover"
+      ],
+      "model_calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cached_tokens": 0,
+      "elapsed_ms": 414.825,
+      "outcome": "replayed",
+      "mode": "mock",
+      "strategy": "multi"
+    },
+    {
+      "run_id": "0729435a55ff41dc9ccf6fc88b114ee2",
+      "http": [
+        {
+          "method": "GET",
+          "op": "me",
+          "status": 200,
+          "trace_id": "1b38fc78ed4d4499a840e09a71312d57",
+          "elapsed_ms": 8.352
+        }
+      ],
+      "tools": [],
+      "evidence": [
+        "me"
+      ],
+      "nodes": [],
+      "model_calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cached_tokens": 0,
+      "elapsed_ms": 415.17,
+      "outcome": "replayed",
+      "mode": "mock",
+      "strategy": "multi"
+    }
+  ]
+}

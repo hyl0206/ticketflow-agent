@@ -174,3 +174,35 @@ class Page[T](Projection):
     pageSize: int = Field(ge=1, le=100)
     total: int = Field(ge=0)
     pages: int = Field(ge=0)
+
+
+class Draft(Strict):
+    title: str
+    description: str
+    priority: Priority
+
+    @model_validator(mode="after")
+    def content(self):
+        for value, limit in ((self.title, 200), (self.description, 10000)):
+            if not value.strip() or java_length(value) > limit:
+                raise ValueError("请检查标题和描述的 Java 长度")
+        return self
+
+    def fingerprint(self) -> str:
+        import hashlib
+
+        sha = hashlib.sha256()
+        for value in ("v1", self.title, self.description, self.priority):
+            data = value.encode("utf-8")
+            sha.update(len(data).to_bytes(4, "big"))
+            sha.update(data)
+        return sha.hexdigest()
+
+
+class DecisionBody(Strict):
+    decision: Literal["approve", "cancel"]
+
+
+class Receipt(NumberStatus):
+    id: TicketId
+    creatorId: TicketId

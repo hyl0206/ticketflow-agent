@@ -1,5 +1,6 @@
 """FastAPI entry points. The authentication header is read only once per request."""
 
+import time
 from contextlib import asynccontextmanager
 from typing import Annotated
 
@@ -12,7 +13,7 @@ from pydantic import AliasChoices, Field, field_validator
 
 from .client import Failure, TicketFlow
 from .config import Settings
-from .contracts import History, Lookup, Overdue, Strict
+from .contracts import DecisionBody, History, Lookup, Overdue, Strict
 from .telemetry import Trace
 from .workflow import engine
 
@@ -56,6 +57,7 @@ def create_app(
     transport: httpx.AsyncBaseTransport | None = None,
     planner=None,
     observer=None,
+    clock=time.time,
 ):
     settings = settings or Settings()
 
@@ -68,7 +70,7 @@ def create_app(
             trust_env=False,
         ) as http:
             app.state.http = http
-            async with engine(settings, planner, observer) as service:
+            async with engine(settings, planner, observer, clock) as service:
                 app.state.engine = service
                 yield
 
@@ -123,6 +125,18 @@ def create_app(
     ):
         client = await authenticated(request, auth)
         result = await app.state.engine.message(client, sid, body.text)
+        app.state.engine.audit(client, result.outcome)
+        return {**result.model_dump(exclude_none=True), "run_id": client.trace.run_id}
+
+    @app.post("/approvals/{opaque_id}/decision")
+    async def decision(
+        opaque_id: Annotated[str, Path(pattern=r"^[A-Za-z0-9_-]{43}$")],
+        body: DecisionBody,
+        request: Request,
+        auth: Auth,
+    ):
+        client = await authenticated(request, auth)
+        result = await app.state.engine.decision(client, opaque_id, body.decision)
         app.state.engine.audit(client, result.outcome)
         return {**result.model_dump(exclude_none=True), "run_id": client.trace.run_id}
 

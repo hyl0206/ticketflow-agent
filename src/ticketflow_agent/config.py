@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     java_base_url: str = "http://127.0.0.1:18080"
     http_timeout: float = Field(default=5, gt=0, le=30)
     read_limit: int = Field(default=8, ge=1, le=8)
+    recovery_backoff: float = Field(default=0.25, ge=0.01, le=5.0)
     allow_role_shortcuts: bool = True
     data_dir: Path = Path("var")
     audit_enabled: bool = True

@@ -12,12 +12,14 @@ from .config import Settings
 from .contracts import (
     Actor,
     Detail,
+    Draft,
     History,
     Lookup,
     NumberStatus,
     Operation,
     Overdue,
     Page,
+    Receipt,
     Reopen,
     Risk,
     TicketRef,
@@ -245,3 +247,21 @@ class TicketFlow:
             "last": events[-1] if events else None,
             "steps": events[-12:],
         }
+
+    async def create(self, draft: Draft, key: str) -> tuple[str, dict]:
+        """Not a tool. Invoked only with a snapshot claimed by the execution service."""
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}", key):
+            raise Failure("invalid", "INVALID_IDEMPOTENCY_KEY")
+        data, r = await self._request(ROOT, "create", body=draft.model_dump(), key=key)
+        replay = r.headers.get("Idempotency-Replayed")
+        if (r.status_code, replay) not in ((201, "false"), (200, "true")):
+            raise Failure("unknown", "BAD_RECEIPT")
+        receipt = project(Receipt, data)
+        if receipt.creatorId != self.actor.id or (
+            r.status_code == 201 and receipt.status != "OPEN"
+        ):
+            raise Failure("unknown", "BAD_RECEIPT")
+        self.trace.http[-1].update({"replayed": replay == "true", "ticket_id": receipt.id})
+        return ("replayed" if replay == "true" else "created"), receipt.model_dump(
+            exclude={"creatorId"}
+        )
