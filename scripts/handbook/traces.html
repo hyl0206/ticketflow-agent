@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>工单跟进实测对照 · TicketFlow Copilot</title>
+<style>{{style}}</style>
+</head>
+<body>
+<main>
+<div class="hero">
+  <div class="brand">TICKETFLOW　 /　 COPILOT <span>D20　 ·　 EVAL-V4</span></div>
+  <h1>从用户的一句话，追到最终写入</h1>
+  <p>先预测，再展开真实轨迹。逐轮核对员工授权、工具查询、Java 响应和业务表增量。所有输入均为合成场景，规划器为本地规则，真实 GPT 未调用。</p>
+  <div class="digits"><div><b>72</b>不同题目</div><div><b>264</b>实测任务</div><div><b>370</b>轮次记录</div><div><b>0</b>付费请求</div></div>
+</div>
+<section class="intro">
+  <h2>先看这三题</h2>
+  <div class="links">
+    <a href="#T02"><b>T02　唯一的分差</b>单轮和多步在正式集上相差一题，找到多走的那一步。<span>规划与证据 ↗</span></a>
+    <a href="#T20"><b>T20　一个完整报障</b>从两个 VPN 候选到 KB-01，再到独立审批。<span>主链路 ↗</span></a>
+    <a href="#T46"><b>T46　两次都丢了回执</b>对照员工视角和测试代理视角，解释为什么必须保留未知。<span>恢复边界 ↗</span></a>
+  </div>
+</section>
+<section class="note">
+  <h2>阅读口径</h2>
+  <p>48 条正式任务，单轮 47 条通过，多步 48 条通过。模拟服务与真实 D20 均得到这一结果。另有 12 条开发样例。两种后端、两种策略各跑一遍，再加 12 条额外改写只在合成服务跑两种策略，共 264 次。不能把这组分数解释成 GPT 准确率。</p>
+  <p>A、B 是两位员工，C 兼任客服，D 是管理员。题面用合成编号，D20 实验按身份和工单槽位映射到各次独立的真实测试数据，工单 ID、票号与日期可以不同。展开「核对代理记录」可看到哪些结果来自 Java，哪些是代理注入、测试准备或丢失回执。计时不含员工等待。追踪号仅用于对照隔离环境。</p>
+  <p>「检查你的判断」来自样例预设标注。每个对照列下的回复、步骤和业务增量来自该次实际回放。界面中未显示的完整参数摘要、运行编号和题组统计可在源码包的 <code>docs/evidence/final</code> 复核。</p>
+</section>
+<section id="directory">
+  <h2>按题号找轨迹</h2>
+  <p>深绿色题号附带追问。先从身份、状态和证据推演，再核对实际结果。</p>
+  {{menu}}
+</section>
+<section class="perf">
+  <h2>补充实验　同名会话的并发读取</h2>
+  <p>两位合成员工使用相同的会话名。先各自查工单，再只问「它现在什么状态？」。剔除 8 条预热，计时共 96 条消息，每条都触发重新认证和详情读取。下图两列使用相同刻度，满格 125 毫秒。</p>
+  <div class="cols">{{chart}}</div>
+  <p>测量经过 Uvicorn 和 D20 两次本机 TCP。固定查询没有调用规划器。并发上限提高后吞吐和尾延迟都上升。单机短测仅用于理解等待与重叠，不能据此估计线上容量。原始数据及复算代码见 <code>docs/READS.md</code>。</p>
+</section>
+{{cases}}
+<footer>TicketFlow Copilot　·　本地评测档案　·　<a href="#directory">返回题号索引 ↑</a></footer>
+</main>
+</body>
+</html>

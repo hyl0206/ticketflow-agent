@@ -1,0 +1,30 @@
+{
+  "320": {
+    "width": 320,
+    "links": [],
+    "runs": 264,
+    "turns": 370,
+    "cases": 72
+  },
+  "390": {
+    "width": 390,
+    "links": [],
+    "runs": 264,
+    "turns": 370,
+    "cases": 72
+  },
+  "768": {
+    "width": 768,
+    "links": [],
+    "runs": 264,
+    "turns": 370,
+    "cases": 72
+  },
+  "1200": {
+    "width": 1200,
+    "links": [],
+    "runs": 264,
+    "turns": 370,
+    "cases": 72
+  }
+}

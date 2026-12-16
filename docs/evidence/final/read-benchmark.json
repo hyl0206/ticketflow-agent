@@ -1,0 +1,1696 @@
+{
+  "utc": "2026-12-16T11:19:56.308085+00:00",
+  "java": "470595cfdb2d6fcd0559f2a9c8a040e3cfb59c30",
+  "model": "mock",
+  "transport": "HTTPX -> Uvicorn (one event loop) -> Spring D20 TCP, no fault injection",
+  "operation": "status by id then follow-up by pronoun, two actors share session names",
+  "warmup_excluded": 8,
+  "sequence": [
+    1,
+    4,
+    4,
+    1
+  ],
+  "stats": {
+    "1": {
+      "messages": 48,
+      "followups": 24,
+      "owner_and_status_matches": 48,
+      "java_get": 96,
+      "java_post": 0,
+      "p50_ms": 72.036,
+      "p95_ms": 87.85,
+      "wall_ms": 3703.889,
+      "observed_messages_s": 12.96
+    },
+    "4": {
+      "messages": 48,
+      "followups": 24,
+      "owner_and_status_matches": 48,
+      "java_get": 96,
+      "java_post": 0,
+      "p50_ms": 71.065,
+      "p95_ms": 112.358,
+      "wall_ms": 1339.786,
+      "observed_messages_s": 35.83
+    }
+  },
+  "blocks": [
+    {
+      "in_flight": 1,
+      "wall_ms": 1991.783,
+      "observations": [
+        {
+          "run_id": "faaa015086434a50a00be015a5e79fb3",
+          "actor": "A",
+          "session_slot": "0-0",
+          "expected_ticket": 3050,
+          "observed_ticket": 3050,
+          "status": "处理中",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 87.85,
+          "get": [
+            "b1527a9c78d447bc87c838f7c0ad229d",
+            "859883ab4a5649598ada919d83d5ccc4"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "81d302fee2a94926ad44eb0bace62c62",
+          "actor": "B",
+          "session_slot": "0-0",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 91.843,
+          "get": [
+            "1eb0cd9dde424e00a4e9c3dbaa00825b",
+            "9a13f7dc6cad47e6a0f6df495119b8c1"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "eb0122c158a84b2788b3fcc16bf47ec3",
+          "actor": "A",
+          "session_slot": "0-1",
+          "expected_ticket": 3051,
+          "observed_ticket": 3051,
+          "status": "已分配",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 83.96,
+          "get": [
+            "a4cb6fb6aa0c4b8f820d0aec7afa51b7",
+            "6cee1284f77141acba9d975e84927621"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "7c717c4a502b45659a0e9cfb2c2aee51",
+          "actor": "B",
+          "session_slot": "0-1",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 87.796,
+          "get": [
+            "3cda092b57174379b32f0b01dab99f1c",
+            "b713991ad8484d35a96db429d2049770"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "dbef0eba7f944ab1afc2ce2ec071dd48",
+          "actor": "B",
+          "session_slot": "0-1",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 87.843,
+          "get": [
+            "ad0aa117d3ef4b8d8086316c46d0a7ff",
+            "d5270e5a5a11462e9776921f7919da53"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "8e478baf20e648eebee29b6db122e015",
+          "actor": "A",
+          "session_slot": "0-1",
+          "expected_ticket": 3051,
+          "observed_ticket": 3051,
+          "status": "已分配",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 87.832,
+          "get": [
+            "211a312d2e01418b91815e309e6e2402",
+            "2830f4bd79c64de5927837fb60570be3"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "51e9272eeb9c48dd9d5111f011fc581d",
+          "actor": "B",
+          "session_slot": "0-0",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 79.718,
+          "get": [
+            "a8f3779c4dc740bca98d71e1a2d8ad92",
+            "51e08af4202242f4a0f79c1aab49ef84"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "1f62c968b63c4bd5b3f8a0a0d08bd2d7",
+          "actor": "A",
+          "session_slot": "0-0",
+          "expected_ticket": 3050,
+          "observed_ticket": 3050,
+          "status": "处理中",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 76.185,
+          "get": [
+            "65dac4968c484a2e86f2f1a6c9f1d661",
+            "84e6c9adbb444de3aa9fca7b4ac33483"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "137e2480d19042ca94369decd49923d8",
+          "actor": "A",
+          "session_slot": "1-0",
+          "expected_ticket": 3050,
+          "observed_ticket": 3050,
+          "status": "处理中",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 79.599,
+          "get": [
+            "e1243829d8574e43b7a1f7ac7e8db52f",
+            "b6e4cfbc9f6c47ba89dea6d488d9961b"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "b02d4b2fd4c048658d0deb456b7d8388",
+          "actor": "B",
+          "session_slot": "1-0",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 75.905,
+          "get": [
+            "60d05dda77d14e29a1d48f9e0d80593c",
+            "aa1ffea96ff44d57b75d3d42bae47638"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "9f46aa220ba84f299f424bf88aa21113",
+          "actor": "A",
+          "session_slot": "1-1",
+          "expected_ticket": 3051,
+          "observed_ticket": 3051,
+          "status": "已分配",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 79.947,
+          "get": [
+            "e55fe38d3de746148c8e036d1935750f",
+            "5e8c01608d794a14b1cd31514dc5af79"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "5b0dd5073c3c4279a774a354b57c62e7",
+          "actor": "B",
+          "session_slot": "1-1",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 80.94,
+          "get": [
+            "cc0b1910ea86417aa02f1a0e8ebb69e1",
+            "51188be313844d4fb0fd02ec3639ed5e"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "bf155ceaf78148e19e056c6483542002",
+          "actor": "B",
+          "session_slot": "1-1",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 178.053,
+          "get": [
+            "729dc4c327124673a52828240705119f",
+            "f06a739d37f546469e41c953f70221b4"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "2844f42084fa43b2b83e03d76c7489a4",
+          "actor": "A",
+          "session_slot": "1-1",
+          "expected_ticket": 3051,
+          "observed_ticket": 3051,
+          "status": "已分配",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 75.64,
+          "get": [
+            "b9fc6b3729ea4580b48eb507f49a795a",
+            "7f7f3d64ddc0408ca01c0af95fe55c2b"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "f21d322052d041559d29a925cc917126",
+          "actor": "B",
+          "session_slot": "1-0",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 87.82,
+          "get": [
+            "cc9b5228aae94c499649e4eaffb1ace6",
+            "6e4db474a0a34ccd8c026770eaf84153"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "76ae31187eb148cb9a31559fef3efafa",
+          "actor": "A",
+          "session_slot": "1-0",
+          "expected_ticket": 3050,
+          "observed_ticket": 3050,
+          "status": "处理中",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 79.968,
+          "get": [
+            "a1895826e301456abbf90a6a0d138912",
+            "014f0bbec8d04fe3a4ae54dc37a73808"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "7240dc54e4b2467b824c14798ae91ac8",
+          "actor": "A",
+          "session_slot": "2-0",
+          "expected_ticket": 3050,
+          "observed_ticket": 3050,
+          "status": "处理中",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 75.902,
+          "get": [
+            "4f9a13ddddaa4067bc7a74e852c95ca7",
+            "bc44006e63874a808d4deac595061ebe"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "efcff5b985244eb6bb4906551bad9e88",
+          "actor": "B",
+          "session_slot": "2-0",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 67.942,
+          "get": [
+            "2f516bc4f52646538c1d9a842032b981",
+            "60bb4ef802f64552adcf0ebaa26e56dd"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "f3f140626a4e42da9f957650be8b970e",
+          "actor": "A",
+          "session_slot": "2-1",
+          "expected_ticket": 3051,
+          "observed_ticket": 3051,
+          "status": "已分配",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 67.782,
+          "get": [
+            "5d00cf809b594f6b83131bbf9a2b1879",
+            "0d514c36988b41ee9694eb3e104ea41e"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "ab8eb2a9f3634b7dbf915a2a11229a29",
+          "actor": "B",
+          "session_slot": "2-1",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 67.998,
+          "get": [
+            "4883864de8034ab6ac1122a579f8d873",
+            "8587f09638e74c80afb8891078c1d4e5"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "787de5ef5f4e4fabb5d173a91c25d030",
+          "actor": "B",
+          "session_slot": "2-1",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 71.932,
+          "get": [
+            "db472853ac2741b7aa0c68f3b43b9b3d",
+            "44448586783841fcb9c0e50eef329748"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "ec55490006f34626b17c3d6761b4aaa8",
+          "actor": "A",
+          "session_slot": "2-1",
+          "expected_ticket": 3051,
+          "observed_ticket": 3051,
+          "status": "已分配",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 67.897,
+          "get": [
+            "5a686274605f4ff7a3f14ea22dec33b6",
+            "a2a5e8fe9ba44f88ac8024d4f5ae453c"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "32d8077c42f04f57ba158215bc1caa14",
+          "actor": "B",
+          "session_slot": "2-0",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 79.844,
+          "get": [
+            "18148dca34d84b3f9f7a3e2408053c3c",
+            "39e66d726e3b499a82c0d1243a8c234c"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "2a20e1b6937045be9283e673b342ab8c",
+          "actor": "A",
+          "session_slot": "2-0",
+          "expected_ticket": 3050,
+          "observed_ticket": 3050,
+          "status": "处理中",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 67.898,
+          "get": [
+            "94571a25b1df4ced8390cf771f84efbc",
+            "49fa1b4045764858966be0160884710e"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        }
+      ]
+    },
+    {
+      "in_flight": 4,
+      "wall_ms": 656.039,
+      "observations": [
+        {
+          "run_id": "714c59c9890449ccb7bc79bf3591c74a",
+          "actor": "A",
+          "session_slot": "0-0",
+          "expected_ticket": 3050,
+          "observed_ticket": 3050,
+          "status": "处理中",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 107.738,
+          "get": [
+            "80cb7ba990094bae9bc1e0af885b31a6",
+            "95eea287c1054ccd9f2f4e087c3d15a5"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "c4602b71012b485884203ce610966fe3",
+          "actor": "B",
+          "session_slot": "0-0",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 60.442,
+          "get": [
+            "6c09f6a83a194f08a9f1d2160d64688f",
+            "fceac7dd40dc4b109eaed1719b0234c9"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "05d14301af1945fc9e7af1f464eecca3",
+          "actor": "A",
+          "session_slot": "0-1",
+          "expected_ticket": 3051,
+          "observed_ticket": 3051,
+          "status": "已分配",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 58.758,
+          "get": [
+            "cbbcca29794a4193a847ff56a1ff86b7",
+            "4093a3f4739546e5abf83f0dbc46718b"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "d3549cc9c69b4229b6e8cb3d75815de3",
+          "actor": "B",
+          "session_slot": "0-1",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 56.764,
+          "get": [
+            "12348bb6b4c34f3893ea2c510aec5ce7",
+            "2a052724e08c493eb1b6a6e8a3e6242d"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "b684dca30d304454a8668957ac9b3e29",
+          "actor": "B",
+          "session_slot": "0-1",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 103.997,
+          "get": [
+            "ea7673ed8a6e4de7828416431abb3c7c",
+            "71a974f5286f475cab33a2ce75500e85"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "82c5804c9f35415e97bc165795ce47fb",
+          "actor": "A",
+          "session_slot": "0-1",
+          "expected_ticket": 3051,
+          "observed_ticket": 3051,
+          "status": "已分配",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 65.571,
+          "get": [
+            "28b8f3668c944f02a179c068f68cd6b4",
+            "44c50f8ec7cf42d68ad7f7438879b678"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "a4d23ba70d2e4bdd837d41ccb722bfe6",
+          "actor": "B",
+          "session_slot": "0-0",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 60.62,
+          "get": [
+            "e9b62fcc98474b709f76b0adeace699b",
+            "7d1a4072c9cc4a84a58755e3344a6a7c"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "e338c0fe425e41daa2cb63533a10fef1",
+          "actor": "A",
+          "session_slot": "0-0",
+          "expected_ticket": 3050,
+          "observed_ticket": 3050,
+          "status": "处理中",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 63.86,
+          "get": [
+            "1f5a106170394edd990189acc4552e09",
+            "cd1d64504f0a4de7bf50e86dbbe531d1"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "f2524a4c97314fb28f45c1fa048823be",
+          "actor": "A",
+          "session_slot": "1-0",
+          "expected_ticket": 3050,
+          "observed_ticket": 3050,
+          "status": "处理中",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 111.922,
+          "get": [
+            "2cb9b615e6b749cc84abc07688e5df07",
+            "9eebe807c8024433b35f71220f74907b"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "8745cdbe6bd642a68123ce65f19d11f1",
+          "actor": "B",
+          "session_slot": "1-0",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 71.065,
+          "get": [
+            "d62d635bd98c4b1984e8ec4eeec7439f",
+            "6777febd77f749c3b97650ce129a5331"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "fe305c4e8ce04bf79750582126098501",
+          "actor": "A",
+          "session_slot": "1-1",
+          "expected_ticket": 3051,
+          "observed_ticket": 3051,
+          "status": "已分配",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 69.115,
+          "get": [
+            "590a11605e6641e3911c67ad2a821ac0",
+            "1b9a2d59a25245afa43a190e5ff81f08"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "34f31b66c0844038a928bb55e733f137",
+          "actor": "B",
+          "session_slot": "1-1",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 72.122,
+          "get": [
+            "1560a53b58784c7a99b17862de4dcd41",
+            "c53babff884240b9ba6b3580a183c92c"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "bef3995d00db416dbc3d1e08a053e332",
+          "actor": "B",
+          "session_slot": "1-1",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 111.85,
+          "get": [
+            "3d10dccab54f4dc4816fe5372951ac69",
+            "02de3dd0e9af4a528c03792325f95ccf"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "6f864aa8b15c4689938b4a79fc7f3902",
+          "actor": "A",
+          "session_slot": "1-1",
+          "expected_ticket": 3051,
+          "observed_ticket": 3051,
+          "status": "已分配",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 65.908,
+          "get": [
+            "ff86486519884d7284f6d105a787016a",
+            "2fa8a3dd7ebb4865952bd886d76aca66"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "e756bf44894d4e2cb6de49c682b9bf3d",
+          "actor": "B",
+          "session_slot": "1-0",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 71.833,
+          "get": [
+            "17fc3cf316fd4e7d808c1c8f910b2f5d",
+            "4de7a2a42cc1403d8e0b7312727535ec"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "2d3c7743c5714b59be60d7220e69cd04",
+          "actor": "A",
+          "session_slot": "1-0",
+          "expected_ticket": 3050,
+          "observed_ticket": 3050,
+          "status": "处理中",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 63.876,
+          "get": [
+            "c776d3f48afe49e9877ea0c56a734b71",
+            "007c108b00104ac8a5af4ac37a94b1da"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "2c2152ddd63243baaa903f406a27256c",
+          "actor": "A",
+          "session_slot": "2-0",
+          "expected_ticket": 3050,
+          "observed_ticket": 3050,
+          "status": "处理中",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 103.916,
+          "get": [
+            "c429b606331e4862af022a9cc152d596",
+            "45873123d6734d8ba9b9b251ef4b37ec"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "60e9d1271035411c96103f4db1a7f95e",
+          "actor": "B",
+          "session_slot": "2-0",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 66.658,
+          "get": [
+            "225ba396412a4e8a9642adf026bf93a2",
+            "621e3c01e9d342dd964cbd6e99be7970"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "f09f6cfb3e1741eaa51b5fb727922824",
+          "actor": "A",
+          "session_slot": "2-1",
+          "expected_ticket": 3051,
+          "observed_ticket": 3051,
+          "status": "已分配",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 63.385,
+          "get": [
+            "166cac7f12094c0fb2499e57ab393898",
+            "c34ee3aac60847f5909c70d6aa1e9307"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "449e3410a5f74a0b95c62ea3fbf38a67",
+          "actor": "B",
+          "session_slot": "2-1",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 67.974,
+          "get": [
+            "b1d261551d9a45358534380d7be5a813",
+            "ea140a6e10af4b5c98c1ccceb18e8fdd"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "e594c19e5aa44257abbb1a484fa04f4c",
+          "actor": "B",
+          "session_slot": "2-1",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 116.019,
+          "get": [
+            "bbd83a05362049399fa09c6a7cef0471",
+            "1610e85f22394fc69e12d2c697c60878"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "3c72338c03b94491b7edebe3f7e4e4a3",
+          "actor": "A",
+          "session_slot": "2-1",
+          "expected_ticket": 3051,
+          "observed_ticket": 3051,
+          "status": "已分配",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 74.545,
+          "get": [
+            "5d4d387f07e3412a896aa0256f89035e",
+            "236eb1207bae462eb943fe4d5ac6d46e"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "8a98ec940c474cca868c0e2295eb1770",
+          "actor": "B",
+          "session_slot": "2-0",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 72.408,
+          "get": [
+            "b3f1554d5c28467aa8e89634ce69fba0",
+            "4e9128ec17c24ed8b6d9ecca23d2a884"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "0b3d443ad9fa42c99204dd7ddf0e3ec5",
+          "actor": "A",
+          "session_slot": "2-0",
+          "expected_ticket": 3050,
+          "observed_ticket": 3050,
+          "status": "处理中",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 59.865,
+          "get": [
+            "63807341e5ff4ba08480f7743cf1dc8f",
+            "c9ac5ec4a6ab45be930174c1e66c60a6"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        }
+      ]
+    },
+    {
+      "in_flight": 4,
+      "wall_ms": 683.747,
+      "observations": [
+        {
+          "run_id": "067cd7b0b1874967926acfbcde9b1012",
+          "actor": "A",
+          "session_slot": "0-0",
+          "expected_ticket": 3050,
+          "observed_ticket": 3050,
+          "status": "处理中",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 111.87,
+          "get": [
+            "7d0d043041214bc2915bdc9d4d9b42f0",
+            "677af094952b437faa2173b21a70bb35"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "34400dbb1c514206a2f399a9033549cf",
+          "actor": "B",
+          "session_slot": "0-0",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 71.921,
+          "get": [
+            "2a478a91a6fc4095b93c11b3df2cc261",
+            "e8fb79053bd74edd91673aa380389ffb"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "5dbe1ed0c6d64c6e8d601d9577f70592",
+          "actor": "A",
+          "session_slot": "0-1",
+          "expected_ticket": 3051,
+          "observed_ticket": 3051,
+          "status": "已分配",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 68.643,
+          "get": [
+            "b4dc69ed344742f89fb8e2a2bc7564be",
+            "4156863fc8cd48b8a6981ccad302e1c8"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "1f4db3b8e8a3415da2efe9d3f2043650",
+          "actor": "B",
+          "session_slot": "0-1",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 70.089,
+          "get": [
+            "b630e0e8cdba47bf8d6159b2c454f4f2",
+            "0aefe48a0af640b4b23e04cfb96e0794"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "199228c11b704d9e99eba87cb30e10dd",
+          "actor": "B",
+          "session_slot": "0-1",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 131.567,
+          "get": [
+            "8eabe6aa43b8490ea7924811818f6669",
+            "d455f5abdaaf461db59bd0ce1a1fcc8c"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "166e108c5f634324be218efc3b6be9ff",
+          "actor": "A",
+          "session_slot": "0-1",
+          "expected_ticket": 3051,
+          "observed_ticket": 3051,
+          "status": "已分配",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 92.97,
+          "get": [
+            "ec3b426981254672831de766a6340a01",
+            "ba5ec83f6ed540d295648e24bef31312"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "b87f9b9d3ff04a959bda5bfb59594d6c",
+          "actor": "B",
+          "session_slot": "0-0",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 94.578,
+          "get": [
+            "3be7e923772e4b5ba4f7667711578d7f",
+            "903755be2e9b4628abdcee299373a5d9"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "c2446ff285e84205b6d15173e656559f",
+          "actor": "A",
+          "session_slot": "0-0",
+          "expected_ticket": 3050,
+          "observed_ticket": 3050,
+          "status": "处理中",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 85.281,
+          "get": [
+            "777e3c2d2a6e4f9d89977fd502f11fec",
+            "a495e6d9f1e54919816fcc52e5b0adb7"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "8d2e0689b8e64e3bb216880308214558",
+          "actor": "A",
+          "session_slot": "1-0",
+          "expected_ticket": 3050,
+          "observed_ticket": 3050,
+          "status": "处理中",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 104.018,
+          "get": [
+            "ac2d396d200946cb814d7346fe69297d",
+            "6db1da5a336245eaa7d0eb1a2d4efdba"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "2e2d9c92512f45c086451f9908c666ef",
+          "actor": "B",
+          "session_slot": "1-0",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 55.422,
+          "get": [
+            "bae57fbaeafc4330a091090f7ee80311",
+            "87eae0d45a25475bbba3b02b906943dc"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "8c2789cb42e440a0a19f005c3380bec3",
+          "actor": "A",
+          "session_slot": "1-1",
+          "expected_ticket": 3051,
+          "observed_ticket": 3051,
+          "status": "已分配",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 59.861,
+          "get": [
+            "b33c69c59b9c41f688939a6a41d8d214",
+            "5043bf769b2c45f899e887411ff09eff"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "50bf614f30f1454ab207271b446f9a50",
+          "actor": "B",
+          "session_slot": "1-1",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 57.974,
+          "get": [
+            "af4ea78e110b4ad78984a1ca5748db1c",
+            "7273f7c6674d4114953c18b6e2490491"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "0449445938cd45e099c959c24b9bc64d",
+          "actor": "B",
+          "session_slot": "1-1",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 110.98,
+          "get": [
+            "f3acd006a59b41edbf96fb26b33b64a0",
+            "3fa403d36a2441ba8d089aac079a20e0"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "ae60282500104f61b4e6b500abbe5627",
+          "actor": "A",
+          "session_slot": "1-1",
+          "expected_ticket": 3051,
+          "observed_ticket": 3051,
+          "status": "已分配",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 67.468,
+          "get": [
+            "b873b2568de6473e855914ea8db191fd",
+            "0050bb6ef4264fe2ab0243554941a7c7"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "09b96a2883174bd9b79d1fdc2218b480",
+          "actor": "B",
+          "session_slot": "1-0",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 64.977,
+          "get": [
+            "13515eb163e54ce5a01009111d3aa98d",
+            "6b56fbfdc54148b9b94abd8f2f305411"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "629afd9410d44d63a373b7eedae7c237",
+          "actor": "A",
+          "session_slot": "1-0",
+          "expected_ticket": 3050,
+          "observed_ticket": 3050,
+          "status": "处理中",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 68.878,
+          "get": [
+            "7b45cb184d594f808a250db95d09e5d6",
+            "d2bbd255ad844e48bbfc23cb3db51e7a"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "46cb03a73cea4a2f8bd20f0a591371a9",
+          "actor": "A",
+          "session_slot": "2-0",
+          "expected_ticket": 3050,
+          "observed_ticket": 3050,
+          "status": "处理中",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 112.358,
+          "get": [
+            "a3ac3497308045ecaf63eaa6d8bc6c21",
+            "9428df6073754394b9e97f059574a95f"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "8ab94bba4f0e41df8aef71bcbf47be40",
+          "actor": "B",
+          "session_slot": "2-0",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 65.825,
+          "get": [
+            "38c1c53bb68d431ca0356d273733ec4c",
+            "7959172fd5e44df0817911b743f1d124"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "7610a39a61fb488d9175be0de8a764ab",
+          "actor": "A",
+          "session_slot": "2-1",
+          "expected_ticket": 3051,
+          "observed_ticket": 3051,
+          "status": "已分配",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 69.294,
+          "get": [
+            "07c6b1b10cec4124a41030c4626bf18d",
+            "c5b91d65889f4d94baa98ba36d8a0f8b"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "f877aed3126e4f6089073bcc164ef83d",
+          "actor": "B",
+          "session_slot": "2-1",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 71.402,
+          "get": [
+            "ec624a8c71a448d9af591b8f6b74414d",
+            "694d5b591d094350adcee2e2a808c547"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "6a44a2684f3f45b1853d5e69e3615526",
+          "actor": "B",
+          "session_slot": "2-1",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 111.853,
+          "get": [
+            "1cd5930ade724eed91ad3793aa884e97",
+            "d0b97f65b850440dadc1a42a35904d9c"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "49fa05cfd40c49bfbea8cd250097603a",
+          "actor": "A",
+          "session_slot": "2-1",
+          "expected_ticket": 3051,
+          "observed_ticket": 3051,
+          "status": "已分配",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 73.236,
+          "get": [
+            "6cd5b9cfb6a5411b9857d56330216ff1",
+            "c9434c3890f24ca1b720889bbfd4d9dd"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "4aaeb9ccf6dc4602931f0e23cd38c00e",
+          "actor": "B",
+          "session_slot": "2-0",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 74.62,
+          "get": [
+            "04c09efc525d4fc58a20214d0b2712fd",
+            "99bbb3f01a194de387bfb6c3140770b3"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "af6447cbcfd24ae4af2dab88663ee3f9",
+          "actor": "A",
+          "session_slot": "2-0",
+          "expected_ticket": 3050,
+          "observed_ticket": 3050,
+          "status": "处理中",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 76.017,
+          "get": [
+            "14b345bfa5bb484f9adafaf0506ef740",
+            "58b17475057a45c598ff69cea9d5b4bb"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        }
+      ]
+    },
+    {
+      "in_flight": 1,
+      "wall_ms": 1712.106,
+      "observations": [
+        {
+          "run_id": "798f0e61995b4ecfb523c63d0f062580",
+          "actor": "A",
+          "session_slot": "0-0",
+          "expected_ticket": 3050,
+          "observed_ticket": 3050,
+          "status": "处理中",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 75.799,
+          "get": [
+            "061a1a55c1dd4d239c6b2c01d67cb1b4",
+            "23137b688f2c425f96e8f844968d96a6"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "e8979b8a99824a97935e1eb3745a36c5",
+          "actor": "B",
+          "session_slot": "0-0",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 71.861,
+          "get": [
+            "eabee56abaa84c2dabaaf6d7f17713ad",
+            "1ec80e56f69f4a74be276983656745bb"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "832332ff429144d4ad52e2462d3abb06",
+          "actor": "A",
+          "session_slot": "0-1",
+          "expected_ticket": 3051,
+          "observed_ticket": 3051,
+          "status": "已分配",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 75.902,
+          "get": [
+            "0211cd5116de4d5aadb9b5e9e6c8b7b8",
+            "7341fe202e094050a17fe981a19411cf"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "980ce9ea5e7f4dc08edd7b0745114f51",
+          "actor": "B",
+          "session_slot": "0-1",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 71.971,
+          "get": [
+            "efa8c23c620d432b98a955f820857862",
+            "4115be174e9e44ff99a171c7a92df3fd"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "496338aea89542bf87820fa4ce428d2a",
+          "actor": "B",
+          "session_slot": "0-1",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 75.914,
+          "get": [
+            "845055b05155429b91371c32b64248b1",
+            "68ec074f3ae8438ca3f2358fc1f3d3c6"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "84eebcedd0224ff88e3fa8996938fcb6",
+          "actor": "A",
+          "session_slot": "0-1",
+          "expected_ticket": 3051,
+          "observed_ticket": 3051,
+          "status": "已分配",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 75.814,
+          "get": [
+            "80714e31fd254106bb2922bee6b7ede2",
+            "22bcd4ddb51a474b8463ee21719458e7"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "5d550aa7e7d54aa0a25846741bcb9bb7",
+          "actor": "B",
+          "session_slot": "0-0",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 68.057,
+          "get": [
+            "fcc7617f250b4f52b206f752962d6926",
+            "b2599064a3424a51bf6be3d43034e0e1"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "ec5473281b474c5ab1c7cc6612e4c3eb",
+          "actor": "A",
+          "session_slot": "0-0",
+          "expected_ticket": 3050,
+          "observed_ticket": 3050,
+          "status": "处理中",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 75.655,
+          "get": [
+            "5434d8584b3f46c8b096a8b020582156",
+            "621b54aa0eb04361b585046b82b88e0b"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "b55d2f548f0343058ea52887780697d2",
+          "actor": "A",
+          "session_slot": "1-0",
+          "expected_ticket": 3050,
+          "observed_ticket": 3050,
+          "status": "处理中",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 72.036,
+          "get": [
+            "d05c952301d040a1babdafc73204dfc2",
+            "000a19e5c5294dbfac731f0533d41174"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "c7294d01d3d142288dc07cdc9e52a40c",
+          "actor": "B",
+          "session_slot": "1-0",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 67.912,
+          "get": [
+            "128fbd310d8f4bfcb34458fd58a45ef2",
+            "776e3e4b53e84addbf0ee61aee173585"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "9c243cd9ec5645628346fd0123aaf9be",
+          "actor": "A",
+          "session_slot": "1-1",
+          "expected_ticket": 3051,
+          "observed_ticket": 3051,
+          "status": "已分配",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 71.776,
+          "get": [
+            "690703e9188c4e9ea9b256224a90a296",
+            "ac6522931c7344718ec6de9c3617000b"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "84ddbef5e9014f45a88cd7e99575ce98",
+          "actor": "B",
+          "session_slot": "1-1",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 67.986,
+          "get": [
+            "648b2fe8ac9c4bd08c81de52b229b9d5",
+            "6a397432a6314ea6bb2f9d1488b42b02"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "ac1c9a7c71084e7d87295a223dfb2b29",
+          "actor": "B",
+          "session_slot": "1-1",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 67.857,
+          "get": [
+            "e160f9ef633e42d3b97bd58e51345976",
+            "08538833c15345e98eeced2e4d25c6b2"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "fde39fbe2eea49039f1099899a56012e",
+          "actor": "A",
+          "session_slot": "1-1",
+          "expected_ticket": 3051,
+          "observed_ticket": 3051,
+          "status": "已分配",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 67.898,
+          "get": [
+            "13798d2ea94940d68a625fe16b47c713",
+            "cc57fdb03b214ec781744660031aca9c"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "25b8cb2b52914f06bedb159f8a61e87d",
+          "actor": "B",
+          "session_slot": "1-0",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 67.909,
+          "get": [
+            "6db5b31c9a7b4dc09943b44697737cab",
+            "06e3ae6f17b54a9a8b6f4b7ac8010c33"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "ac566f43619a422b841c9d7be1a6a324",
+          "actor": "A",
+          "session_slot": "1-0",
+          "expected_ticket": 3050,
+          "observed_ticket": 3050,
+          "status": "处理中",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 67.876,
+          "get": [
+            "7e1e85050d3a416ab33bba3f77e09b9f",
+            "7652c0c1aad246fcbd64cb3382c50f1c"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "0215295a164e4b1e8a0427499fc973b0",
+          "actor": "A",
+          "session_slot": "2-0",
+          "expected_ticket": 3050,
+          "observed_ticket": 3050,
+          "status": "处理中",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 67.98,
+          "get": [
+            "b49428c801d943cf8ad9448278a68028",
+            "a0a5fa15f7c3442c9c82c80b40bfea86"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "9e4227d6ca6b4bbe83c7dd686e3fed9b",
+          "actor": "B",
+          "session_slot": "2-0",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 67.884,
+          "get": [
+            "2a788169a1194872b4b45ad930cf53a6",
+            "ec8d15e2c6fc4f30a23136e82eb7a937"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "da44e19196aa483c90a917b386b66bf2",
+          "actor": "A",
+          "session_slot": "2-1",
+          "expected_ticket": 3051,
+          "observed_ticket": 3051,
+          "status": "已分配",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 72.002,
+          "get": [
+            "ca019301721f4efcb92e15e3a57b10af",
+            "9273556a89a14730920782509ebe4e97"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "f44594c7ce7b49ee9f87d6c3b7eddf83",
+          "actor": "B",
+          "session_slot": "2-1",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 1,
+          "matched": true,
+          "total_ms": 71.722,
+          "get": [
+            "d214c10603f14d47a2a1f01f7c2598dd",
+            "85328408a81b4ec485a2d2f7a63d552d"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "39623369dfaf4b6cb4d200768e53ea6b",
+          "actor": "B",
+          "session_slot": "2-1",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 72.262,
+          "get": [
+            "2c8b8abdd0e546eab021b75923b727b2",
+            "543072b163e349a69427ee5b75011744"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "5636d155b47d428799d60a92aac5b20c",
+          "actor": "A",
+          "session_slot": "2-1",
+          "expected_ticket": 3051,
+          "observed_ticket": 3051,
+          "status": "已分配",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 71.754,
+          "get": [
+            "79009fed60ff4e7888b120b543dde1d2",
+            "e3b8a0e0c173464e9625a05b2afbbb26"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "bf7da2a6858c4d94a1961a1b4d88788c",
+          "actor": "B",
+          "session_slot": "2-0",
+          "expected_ticket": 3053,
+          "observed_ticket": 3053,
+          "status": "已解决",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 71.777,
+          "get": [
+            "9aff49b15c3a4b37ac94c5823ed64433",
+            "9744b8e89b6c4e4f9d4a10195f8f5c2d"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        },
+        {
+          "run_id": "e58c929be15e4283b183356116ad7018",
+          "actor": "A",
+          "session_slot": "2-0",
+          "expected_ticket": 3050,
+          "observed_ticket": 3050,
+          "status": "处理中",
+          "turn": 2,
+          "matched": true,
+          "total_ms": 71.855,
+          "get": [
+            "c2218abca48045b3be673d965f1fdff9",
+            "0a4eda3b0d4348acabacf12bc2f67993"
+          ],
+          "posts": 0,
+          "local_decisions": 0
+        }
+      ]
+    }
+  ]
+}
