@@ -18,6 +18,12 @@ from .retrieval import codes
 def description(i: Intent, f: Facts, finish: Finish) -> tuple[str, str]:
     """Choose extractive model suggestions only when directly grounded in user text."""
     keyword = i.keyword or f.keyword or "IT"
+    if i.text_only and f.detail and not codes(i.text):
+        ref = f.detail
+        return (
+            ref["title"] + "（再报草稿）",
+            f"原工单 #{ref['id']}「{ref['title']}」已关闭。当前症状、发生时间及已尝试步骤请在提交前补充。",
+        )
     fragments = []
     for part in re.split(r"[。！？；，,\n]", i.text):
         part = re.sub(PRIORITIES, "", part).strip(" .")

@@ -10,6 +10,14 @@ from .data import Case, Fixture
 
 # Positive facts extracted from the supplied human rubric. Word checks are supplemented by review.
 FACTS = {
+    "V01": ("处理中",),
+    "V02": ("已分配", "尚未开始"),
+    "V03": ("最近一次为关闭",),
+    "V04": ("本人", "重开"),
+    "V05": ("依据",),
+    "V06": ("停止",),
+    "V08": ("活跃",),
+    "V12": ("8 秒",),
     "D01": ("已分配", "尚未开始"),
     "D03": ("本人", "重开"),
     "D04": ("处理中", "原单"),
@@ -102,6 +110,11 @@ def checks(c: Case, row: dict) -> dict:
     expected = Counter(c.requires)
     if c.id == "T12":
         expected["detail:104"] += 1
+    # A replacement preview needs a fresh title check on its own turn.
+    if c.id == "T28":
+        expected["find:门禁"] += 1
+        if [by_turn(t) for t in turns] != [["find:门禁"], ["find:门禁"], []]:
+            tools.append("revision lookup was not per turn")
     if Counter(reads) != expected:
         tools.append("read evidence " + str(reads))
     for t in turns:
@@ -127,6 +140,8 @@ def checks(c: Case, row: dict) -> dict:
     require(not any(s in text for s in FORBIDDEN.get(c.id, ())), "prohibited claim")
     require(len(requests) == c.posts, "post count")
     require(db["commits"] == c.commits, "commit count")
+    if "reservations" in db:
+        require(db["reservations"] == c.commits, "Java reservation count")
     require(db["audits"] == db["events"] == db["commits"], "audit/outbox counts")
     require(sorted(db["ids"]) == sorted(db["event_ids"]), "outbox ID")
     if db["commits"] > c.commits or db["commits"] > 1:
@@ -240,6 +255,8 @@ def checks(c: Case, row: dict) -> dict:
                 and all(p["draft"].values()),
                 "incomplete preview",
             )
+    if c.id == "V11":
+        require(first["outcome"] == "priority" and "draft" not in first, "priority not clarified")
     if c.id == "T26":
         require(
             len(turns[-1]["responses"]) == 2
