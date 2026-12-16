@@ -1,0 +1,39 @@
+{
+  "repository": "https://github.com/hyl0206/ticketflow",
+  "day_tags_in_ancestry_order": {
+    "tfv2/D01": "58f8aabfdc625528c2c9322f42434e1602745339",
+    "tfv2/D02": "3b475224fe96aaeb240cfdbdf3331eed5203ff22",
+    "tfv2/D03": "cb0b333c4bf912d05de84e99f67d5384260cdcad",
+    "tfv2/D04": "babf8daa68b881178f20cea555f68be909818bd3",
+    "tfv2/D05": "0a0f224700bf9120238d6eef8b6b504ab23812f4",
+    "tfv2/D06": "9fd6c57eacc20c8627b423e881a114d18114dd67",
+    "tfv2/D07": "df88801bde739ff5c8c2a1a705b4adff03cbc2ea",
+    "tfv2/D08": "f193c7c6685be4ac54f1d67ca64a34010101e6b8",
+    "tfv2/D09": "f66bcb7944bc440583e7a32edd9bf7ad1f82e992",
+    "tfv2/D10": "3ae9da734076c1e00e1a4b81f305402fce41cdb7",
+    "tfv2/D11": "815997f2c6c68e516e760b5cc7b23333fd52e076",
+    "tfv2/D12": "c514991e119bcba10e69b42ce74a0d56fa6782cc",
+    "tfv2/D13": "905043186a7607bba931cf11624639b1884c50de",
+    "tfv2/D14": "bcf5fd6cb65c0c4b458f41a59a132741bf934a30",
+    "tfv2/D15": "1df7ebd911c83d4a72b8db217661a6e83f8bf656",
+    "tfv2/D16": "58ff9acc9570326a3191818109c1e43313a65e8d",
+    "tfv2/D17": "743c37569fa753d9ce098a4d2e94dd7417da9575",
+    "tfv2/D18": "719ce30e197202f2eb84247ac0f69165c07cf7da",
+    "tfv2/D19": "6572f8300cc388232de868c368b5d6e9ee3ef99e",
+    "tfv2/D20": "470595cfdb2d6fcd0559f2a9c8a040e3cfb59c30"
+  },
+  "checkout": "470595cfdb2d6fcd0559f2a9c8a040e3cfb59c30",
+  "main_when_designed": "8ffb5d42024a12c5fa4ff261e3ecc6b4b8957b15",
+  "origin_main_local_ref": "8ffb5d42024a12c5fa4ff261e3ecc6b4b8957b15",
+  "src_tree_d20": "80c646948814d6119f825985c804de44ce584bac",
+  "src_tree_main": "80c646948814d6119f825985c804de44ce584bac",
+  "main_changes_from_d20": [
+    "README.md",
+    "docs/delivery/revisions.tsv"
+  ],
+  "java_sources": {
+    "main": 92,
+    "test": 61
+  },
+  "clean_checkout": true
+}
