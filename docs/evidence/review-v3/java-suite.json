@@ -1,0 +1,433 @@
+{
+  "baseline": "tfv2/D20",
+  "isolated_local_test_sh": true,
+  "commands": [
+    "bash scripts/test.sh",
+    "python3 scripts/check-delivery.py --history --reports target/surefire-reports"
+  ],
+  "summary": {
+    "tests": 285,
+    "errors": 0,
+    "skipped": 0,
+    "failures": 0
+  },
+  "suites": 51,
+  "reports": [
+    {
+      "class": "com.ticketflow.AuthDatabaseIntegrationTest",
+      "tests": 7,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 1.094
+    },
+    {
+      "class": "com.ticketflow.AuthRegistrationRollbackTest",
+      "tests": 1,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 0.53
+    },
+    {
+      "class": "com.ticketflow.AuthServiceTest",
+      "tests": 8,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 0.479
+    },
+    {
+      "class": "com.ticketflow.CacheProtectionIT",
+      "tests": 3,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 7.811
+    },
+    {
+      "class": "com.ticketflow.CommonApiContractTest",
+      "tests": 10,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 0.069
+    },
+    {
+      "class": "com.ticketflow.CommonRequestTraceTest",
+      "tests": 2,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 0.013
+    },
+    {
+      "class": "com.ticketflow.CreationConcurrencyIT",
+      "tests": 12,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 15.558
+    },
+    {
+      "class": "com.ticketflow.ExpiryDistributionIT",
+      "tests": 1,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 62.055
+    },
+    {
+      "class": "com.ticketflow.FullJourneyIT",
+      "tests": 1,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 3.981
+    },
+    {
+      "class": "com.ticketflow.HealthEndpointTest",
+      "tests": 3,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 0.373
+    },
+    {
+      "class": "com.ticketflow.IdempotentCreationTest",
+      "tests": 7,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 1.03
+    },
+    {
+      "class": "com.ticketflow.InputBoundaryTest",
+      "tests": 2,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 0.262
+    },
+    {
+      "class": "com.ticketflow.LabPoolSamplerTest",
+      "tests": 1,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 0.767
+    },
+    {
+      "class": "com.ticketflow.MessageFailuresIT",
+      "tests": 10,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 16.896
+    },
+    {
+      "class": "com.ticketflow.NotificationFlowIT",
+      "tests": 1,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 3.645
+    },
+    {
+      "class": "com.ticketflow.OptimisticLockTest",
+      "tests": 1,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 0.1
+    },
+    {
+      "class": "com.ticketflow.OutboxContractTest",
+      "tests": 2,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 0.239
+    },
+    {
+      "class": "com.ticketflow.RateLimitIT",
+      "tests": 3,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 10.862
+    },
+    {
+      "class": "com.ticketflow.RedisLeaseIT",
+      "tests": 6,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 25.017
+    },
+    {
+      "class": "com.ticketflow.ReopenCacheIT",
+      "tests": 1,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 0.284
+    },
+    {
+      "class": "com.ticketflow.ReopenCacheTimingIT",
+      "tests": 3,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 4.182
+    },
+    {
+      "class": "com.ticketflow.ReopenSummaryTest",
+      "tests": 1,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 1.156
+    },
+    {
+      "class": "com.ticketflow.ReplayContractIT",
+      "tests": 1,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 0.628
+    },
+    {
+      "class": "com.ticketflow.SecurityFilterTest",
+      "tests": 12,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 0.407
+    },
+    {
+      "class": "com.ticketflow.SecurityIdentityTest",
+      "tests": 4,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 0.006
+    },
+    {
+      "class": "com.ticketflow.SlaContractTest",
+      "tests": 6,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 2.01
+    },
+    {
+      "class": "com.ticketflow.SlaRaceIT",
+      "tests": 6,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 8.031
+    },
+    {
+      "class": "com.ticketflow.SlaScheduledTest",
+      "tests": 1,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 0.64
+    },
+    {
+      "class": "com.ticketflow.TicketAtomicityTest",
+      "tests": 2,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 0.283
+    },
+    {
+      "class": "com.ticketflow.TicketClaimIntegrationTest",
+      "tests": 16,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 1.793
+    },
+    {
+      "class": "com.ticketflow.TicketCommentMapperTest",
+      "tests": 2,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 0.1
+    },
+    {
+      "class": "com.ticketflow.TicketConcurrentTransitionIntegrationTest",
+      "tests": 1,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 0.069
+    },
+    {
+      "class": "com.ticketflow.TicketControllerTest",
+      "tests": 18,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 0.676
+    },
+    {
+      "class": "com.ticketflow.TicketDetailControllerTest",
+      "tests": 2,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 0.027
+    },
+    {
+      "class": "com.ticketflow.TicketEditAndStatusTest",
+      "tests": 5,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 1.302
+    },
+    {
+      "class": "com.ticketflow.TicketLifecycleIntegrationTest",
+      "tests": 8,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 5.8
+    },
+    {
+      "class": "com.ticketflow.TicketMapperTest",
+      "tests": 1,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 0.024
+    },
+    {
+      "class": "com.ticketflow.TicketMutationRollbackIntegrationTest",
+      "tests": 1,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 0.664
+    },
+    {
+      "class": "com.ticketflow.TicketMutationUnitTest",
+      "tests": 31,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 0.061
+    },
+    {
+      "class": "com.ticketflow.TicketOperationLogMapperTest",
+      "tests": 2,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 0.04
+    },
+    {
+      "class": "com.ticketflow.TicketQueryControllerTest",
+      "tests": 22,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 0.187
+    },
+    {
+      "class": "com.ticketflow.TicketQueryIntegrationTest",
+      "tests": 32,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 1.384
+    },
+    {
+      "class": "com.ticketflow.TicketSchemaIntegrationTest",
+      "tests": 1,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 0.108
+    },
+    {
+      "class": "com.ticketflow.TicketServiceCreateTest",
+      "tests": 3,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 4.053
+    },
+    {
+      "class": "com.ticketflow.TicketServiceImplTest",
+      "tests": 8,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 0.422
+    },
+    {
+      "class": "com.ticketflow.TicketServiceRollbackTest",
+      "tests": 1,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 0.488
+    },
+    {
+      "class": "com.ticketflow.TicketStatusTest",
+      "tests": 1,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 0.002
+    },
+    {
+      "class": "com.ticketflow.TicketflowApplicationTests",
+      "tests": 1,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 1.25
+    },
+    {
+      "class": "com.ticketflow.UserMapperTest",
+      "tests": 1,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 0.071
+    },
+    {
+      "class": "com.ticketflow.creation.CreationDeadlockTest",
+      "tests": 9,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 0.1
+    },
+    {
+      "class": "com.ticketflow.rate.LocalWindowsTest",
+      "tests": 1,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "time_s": 0.003
+    }
+  ],
+  "verified_messages": [
+    "[INFO] BUILD SUCCESS",
+    "[INFO] Finished at: 2026-12-16T10:40:17Z",
+    "verified suites=51 executed=285 failures=0 errors=0 skipped=0 all_classes=True",
+    "after suite db_residue=0 redis_keys=0 mq_queues=none",
+    "Git baseline, tag order, source fingerprints and clean checkout verified",
+    "PASS delivery index. Use bench_archive.py and bench_report.py for request-level recomputation."
+  ]
+}

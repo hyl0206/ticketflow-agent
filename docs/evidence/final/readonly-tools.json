@@ -1,0 +1,166 @@
+[
+  {
+    "type": "function",
+    "name": "lookup_mine",
+    "description": "本人标题查找、数字详情或单号状态。只能选择一种。",
+    "strict": true,
+    "parameters": {
+      "$defs": {
+        "PageNo": {
+          "exclusiveMinimum": 0,
+          "maximum": 2147483647,
+          "type": "integer"
+        },
+        "TicketId": {
+          "exclusiveMinimum": 0,
+          "maximum": 9223372036854775807,
+          "type": "integer"
+        },
+        "TicketNo": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "本人标题查找、数字详情或单号状态。只能选择一种。",
+      "properties": {
+        "mode": {
+          "enum": [
+            "find",
+            "detail",
+            "number"
+          ],
+          "type": "string"
+        },
+        "keyword": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ticket_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TicketId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ticket_no": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TicketNo"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "page": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PageNo"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "mode",
+        "keyword",
+        "ticket_id",
+        "ticket_no",
+        "page"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "type": "function",
+    "name": "ticket_history",
+    "description": "本人已核验的数字工单，查询最近重开或处理日志。",
+    "strict": true,
+    "parameters": {
+      "$defs": {
+        "TicketId": {
+          "exclusiveMinimum": 0,
+          "maximum": 9223372036854775807,
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false,
+      "description": "本人已核验的数字工单，查询最近重开或处理日志。",
+      "properties": {
+        "ticket_id": {
+          "$ref": "#/$defs/TicketId"
+        },
+        "mode": {
+          "enum": [
+            "recent",
+            "timeline"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "ticket_id",
+        "mode"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "type": "function",
+    "name": "list_overdue",
+    "description": "查看本人未首次开始且已到期的当前页。",
+    "strict": true,
+    "parameters": {
+      "$defs": {
+        "PageNo": {
+          "exclusiveMinimum": 0,
+          "maximum": 2147483647,
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false,
+      "description": "查看本人未首次开始且已到期的当前页。",
+      "properties": {
+        "page": {
+          "$ref": "#/$defs/PageNo"
+        }
+      },
+      "required": [
+        "page"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "type": "function",
+    "name": "search_sop",
+    "description": "检索合成 IT 手册。仅传当前脱敏症状。",
+    "strict": true,
+    "parameters": {
+      "additionalProperties": false,
+      "description": "检索合成 IT 手册。仅传当前脱敏症状。",
+      "properties": {
+        "query": {
+          "maxLength": 600,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "type": "object"
+    }
+  }
+]

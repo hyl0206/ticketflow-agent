@@ -1,8 +1,8 @@
 {
   "backend": "D20 isolated Compose + test proxy",
-  "revision": "5a553108b9c5e9cac9d8932a32d5014d0f801c3f",
-  "run": "2d6414519812451885d79d0471e49cd0",
-  "time": "2026-12-16T10:32:50.252084+00:00",
+  "revision": "5e6742c6d6bfd391db59d0d588eb49dddae887c1",
+  "run": "037ef8a942764eafbe385b9f2ee22364",
+  "time": "2026-12-16T10:57:01.097127+00:00",
   "model": "mock",
   "prompt": "d20-v1",
   "python": "3.12.14",

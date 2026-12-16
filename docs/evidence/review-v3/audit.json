@@ -1,0 +1,32 @@
+{
+  "offline": {
+    "revision": "5a553108b9c5e9cac9d8932a32d5014d0f801c3f",
+    "backend": "synthetic HTTP",
+    "records": 120,
+    "turns": 166,
+    "posts": 24,
+    "commits": 14,
+    "traces_sha256": "eada6102e237229bdd71b37c241477745db0eb92c9ef2575e58d34d254c06c2d",
+    "summary_sha256": "3a1a3ceba6311c331435d14f9d83a0a4db2e2ae3c17788f3a9f04714a8932f11"
+  },
+  "java": {
+    "revision": "5a553108b9c5e9cac9d8932a32d5014d0f801c3f",
+    "backend": "D20 isolated Compose + test proxy",
+    "records": 120,
+    "turns": 166,
+    "posts": 24,
+    "commits": 14,
+    "traces_sha256": "0b9b7dd3b30358517cafb066a2afd2d6799b0f7326ec636d064d04725ba59ef9",
+    "summary_sha256": "038f604b005eb94f23acc32f32a826833114153bd010b1421886494e36e0f163"
+  },
+  "transfer": {
+    "revision": "5a553108b9c5e9cac9d8932a32d5014d0f801c3f",
+    "backend": "synthetic HTTP",
+    "records": 24,
+    "turns": 38,
+    "posts": 8,
+    "commits": 4,
+    "traces_sha256": "3614cac74957c8a334bace45a3023e01ae3612442d136426c410fdd621ac90be",
+    "summary_sha256": "93f2a587797c308f2af126d553534b1ca97ac78cae5aa610878d10f6fe84b197"
+  }
+}

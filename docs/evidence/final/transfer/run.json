@@ -1,8 +1,8 @@
 {
   "backend": "synthetic HTTP",
-  "revision": "5a553108b9c5e9cac9d8932a32d5014d0f801c3f",
-  "run": "83d7c42249e144288b21dd1eb881a4a4",
-  "time": "2026-12-16T10:33:07.223598+00:00",
+  "revision": "5e6742c6d6bfd391db59d0d588eb49dddae887c1",
+  "run": "73216b094dd94f06b4b42c8f08412f73",
+  "time": "2026-12-16T10:57:20.057245+00:00",
   "model": "mock",
   "prompt": "d20-v1",
   "python": "3.12.14",

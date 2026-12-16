@@ -13,14 +13,15 @@
     "ruff check --select S,B,ASYNC,LOG src",
     "ty check src/ticketflow_agent"
   ],
-  "tests": 211,
-  "passed": 211,
+  "tests": 234,
+  "passed": 234,
   "skipped": 0,
   "failed": 0,
   "errors": 0,
   "by_module": {
     "tests.test_cli": 10,
     "tests.test_evidence_review": 13,
+    "tests.test_language_review": 23,
     "tests.test_m1": 24,
     "tests.test_m2": 12,
     "tests.test_m3": 16,
@@ -30,8 +31,8 @@
     "tests.test_review": 22,
     "tests.test_sdk_review": 8
   },
-  "src_statements": 1940,
-  "src_covered": 1813,
-  "coverage_percent": 93.45,
+  "src_statements": 1983,
+  "src_covered": 1854,
+  "coverage_percent": 93.49,
   "pretrained_vectors_available": true
 }

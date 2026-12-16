@@ -1,0 +1,25 @@
+{
+  "java": "470595cfdb2d6fcd0559f2a9c8a040e3cfb59c30",
+  "model": "mock",
+  "transport": "HTTPX to Uvicorn and HTTPX to Spring Boot over TCP",
+  "servers_started": 3,
+  "steps": [
+    "health",
+    "openapi",
+    "401",
+    "pending",
+    "restart",
+    "other actor 403",
+    "field override 422",
+    "created",
+    "restart",
+    "receipt reused",
+    "detail OPEN"
+  ],
+  "java_http": 8,
+  "java_posts": 1,
+  "java_response": 201,
+  "ticket_id": 2042,
+  "same_receipt_after_restart": true,
+  "java_credentials_in_state": false
+}

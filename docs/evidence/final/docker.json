@@ -1,0 +1,22 @@
+{
+  "image": "ticketflow-copilot:eval-v4",
+  "image_id": "sha256:cfee951d13dd202a7dd6ce0aca52a7f0bad6a107658abb0f4e5fde695d2be208",
+  "user": "10001:10001",
+  "network": "none",
+  "root": "read-only",
+  "data": "ephemeral synthetic",
+  "model": "mock",
+  "lost_response_demo": "核对 › 创建请求 2 次，新增工单 1 张。",
+  "health": {
+    "status": "up",
+    "model": "mock",
+    "backend": "demo"
+  },
+  "loopback_chat": [
+    "clarification",
+    "KB-01",
+    "pending",
+    "approved",
+    "created"
+  ]
+}
