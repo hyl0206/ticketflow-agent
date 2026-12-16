@@ -8,6 +8,7 @@ from pydantic import ValidationError
 
 from .contracts import History, Lookup, Overdue, Priority, Read, SearchSop, Strict
 from .privacy import scrub
+from .retrieval import Guidance
 
 TOPICS = {
     "VPN": r"vpn|虚拟专网|远程专网|远程通道|E[123]0[123]",
@@ -27,7 +28,7 @@ CREATE = r"报障|报修|报个|提单|再报|新建|建单|建一|建个|开一
 AVOID = r"不要|不用|别|无需|不必|禁止|不想|暂不|不准"
 TEXT_ONLY = r"草稿|拟稿|写个|写一|整理.*描述|只写|先写|拟一|拟个"
 REFER = r"它|这[个张单]|那[个张单]|上[一个次]|原[来单]|刚才|之前|再查|这条|那条|然后|还有|又|继续|分配|重开|解决|处理|历史|进度|状态|优先级|最新"
-STATUS = r"上次|那[个张]|查|找|看|工单|单子|进度|进展|处理|工单号|首响|状态|报障单|以前|之前"
+STATUS = r"上次|那[个张]|查(?!手册)|找(?:一|下|我)|看(?:看|下)|工单|单子|进度|进展|处理|工单号|首响|状态|报障单|以前|之前"
 EXPLAIN = r"怎么修|修好|怎么处理的|怎么解决|修复|根因|证据|采取.*措施|当时.*处理|做了什么|修过几次|如何处理的|为什么解决"
 TIMELINE = r"几次|次数|历史|经过|操作记录|操作日志|处理过程|时间线|多少次|日志"
 RECENT = r"(?:重开|重新打开).*(?:时间|时候|何时|哪天|几点)|(?:何时|什么时候|哪天|几点).*重开"
@@ -237,6 +238,7 @@ class Facts:
     recent: dict | None = None
     risks: dict | None = None
     sop: list[dict] | None = None
+    guidance: Guidance | None = None
     calls: list[Read] = field(default_factory=list)
 
     def target(self, i: Intent) -> int | None:

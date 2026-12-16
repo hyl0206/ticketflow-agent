@@ -16,6 +16,8 @@ class Settings(BaseSettings):
     allow_role_shortcuts: bool = True
     data_dir: Path = Path("var")
     audit_enabled: bool = True
+    vector_path: Path | None = None
+    search_method: Literal["bm25", "dense", "fallback"] = "bm25"
     model_mode: Literal["mock", "openai"] = "mock"
     openai_model: str = Field(default="gpt-5.4-mini", min_length=1, max_length=100)
     tool_limit: int = Field(default=4, ge=1, le=4)

@@ -21,6 +21,7 @@ from .contracts import History, Lookup, Overdue, Read, SearchSop, tool_name
 from .dialog import Facts, Finish, Intent, Memory, parse, plan, topic_of
 from .planner import GPT, Conversation, Decision, Frame, Offline, Planner
 from .privacy import scrub
+from .retrieval import Knowledge, codes
 from .telemetry import digest, safe_param
 
 
@@ -39,7 +40,7 @@ def describe_tool(call: Read) -> dict:
 def guard(call: Read, i: Intent, f: Facts):
     """Validate the provenance of object IDs independently of model instructions."""
     if isinstance(call, SearchSop):
-        if scrub(call.query) != call.query:
+        if scrub(call.query) != call.query or codes(i.text) != codes(call.query):
             raise Failure("invalid")
         return
     if isinstance(call, Overdue):
@@ -71,6 +72,7 @@ class Turn:
     client: TicketFlow
     planner: Planner
     text: str
+    kb: Knowledge
     intent: Intent | None = None
     facts: Facts = field(default_factory=Facts)
     transcript: Conversation = field(default_factory=Conversation)
@@ -114,7 +116,15 @@ class Turn:
         event = describe_tool(call)
         self.trace.tools.append(event)
         if isinstance(call, SearchSop):
-            raise Failure("unavailable", "SOP_OFFLINE")
+            f.sop = self.kb.search(call.query, self.settings.search_method)
+            self.trace.evidence.append("sop")
+            event["hits"] = [{"key": h["key"], "score": h["score"]} for h in f.sop]
+            guidance = self.kb.ground(self.intent.text, f.sop)
+            f.guidance = guidance
+            if guidance.citation:
+                self.trace.evidence.append(guidance.citation)
+            self.transcript.observe({"candidates": f.sop, "guidance": guidance.outcome})
+            return
         result = await self.client.read(call)
         if isinstance(call, History):
             f.detail = self.client.details[call.ticket_id]
@@ -201,6 +211,9 @@ class Engine:
     ):
         self.settings, self.graph, self.planner = settings, graph, planner
         self.observer = observer
+        if settings.search_method != "bm25" and not settings.vector_path:
+            raise ValueError("向量模式需要 VECTOR_PATH")
+        self.kb = Knowledge(vector_path=settings.vector_path)
         self.locks = [asyncio.Lock() for _ in range(128)]
 
     def lock(self, thread: str):
@@ -226,7 +239,7 @@ class Engine:
 
     async def message(self, client: TicketFlow, sid: str, text: str) -> Reply:
         thread = thread_for(client.actor.id, sid)
-        t = Turn(client, self.planner, text)
+        t = Turn(client, self.planner, text, self.kb)
         config = {"configurable": {"thread_id": thread}, "recursion_limit": 20}
         try:
             async with asyncio.timeout(self.settings.turn_timeout), self.lock(thread):

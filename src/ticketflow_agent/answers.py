@@ -111,6 +111,9 @@ def render(i: Intent, f: Facts, finish: Finish | None, error: Failure | None) ->
         if not when:
             return say("never", fact + "摘要显示没有重开记录。")
         return say("recent", fact + f"最近重开时间为 {when.replace('T', ' ')} UTC。")
+    if f.guidance:
+        g = f.guidance
+        return say(g.outcome, fact + g.message, citations=[g.citation] if g.citation else [])
     if i.advice:
         return say("insufficient", fact + "暂未获得适用手册依据。")
     if f.timeline:
