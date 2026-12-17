@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="864" height="318" viewBox="0 0 864 318" role="img" aria-labelledby="title description">
+  <title id="title">同一张预览的两次请求与一张工单</title>
+  <desc id="description">D20 隔离联调。Java 提交工单 3044 后，测试代理丢弃首次成功响应。Agent 用同一幂等键和内容重试，Java 核对后重放 3044。工单、创建审计、Outbox 和幂等记录各新增一行。</desc>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; font-size: 16px; fill: #19364d }
+    .name { font-weight: 650; font-size: 17px; fill: #103952 }
+    .request { font-weight: 550; font-size: 16px }
+    .bad { fill: #a43c23 }
+    .good { fill: #086855 }
+    .summary { font-weight: 600; font-size: 16px; fill: #e8f5fb }
+    .aside { font-size: 14px; fill: #476278 }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10Z" fill="#366597"/>
+    </marker>
+    <marker id="replay" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10Z" fill="#098970"/>
+    </marker>
+  </defs>
+  <rect width="862" height="316" x="1" y="1" rx="14" fill="#f7fafc" stroke="#d1dfe9"/>
+  <path d="M104 51V261M510 51V261" fill="none" stroke="#adbfce" stroke-width="1.5"/>
+  <g text-anchor="middle">
+    <rect x="24" y="16" width="160" height="39" rx="7" fill="#e2edf8"/>
+    <text x="104" y="42" class="name">Python Agent</text>
+    <rect x="417" y="16" width="186" height="39" rx="7" fill="#daefec"/>
+    <text x="510" y="42" class="name">TicketFlow D20</text>
+    <text x="723" y="42" class="name">MySQL 事务</text>
+    <text x="307" y="85" class="request">首次 POST · 已确认的草稿</text>
+    <text x="307" y="135" class="request bad">201 Created · 代理丢弃回执</text>
+    <text x="307" y="185" class="request">再次 POST · 同一幂等键与正文</text>
+    <text x="307" y="235" class="request good">200 OK · 重放工单 #3044</text>
+  </g>
+  <g stroke-width="2.2" fill="none">
+    <path d="M105 96H503M105 196H503" stroke="#366597" marker-end="url(#arrow)"/>
+    <path d="M509 146H141" stroke="#bb5232" stroke-dasharray="6 5"/>
+    <path d="M117 140L129 152M117 152L129 140" stroke="#bb5232" stroke-width="3" stroke-linecap="round"/>
+    <path d="M508 246H111" stroke="#098970" marker-end="url(#replay)"/>
+    <path d="M511 96H603M511 196H603" stroke="#98adbc" stroke-dasharray="3 4" stroke-width="1.5"/>
+  </g>
+  <g fill="#366597">
+    <circle cx="104" cy="96" r="4"/><circle cx="104" cy="196" r="4"/>
+    <circle cx="510" cy="96" r="4"/><circle cx="510" cy="196" r="4"/>
+  </g>
+  <circle cx="510" cy="146" r="4" fill="#bb5232"/>
+  <circle cx="510" cy="246" r="4" fill="#098970"/>
+  <g text-anchor="middle">
+    <rect x="607" y="69" width="232" height="77" rx="8" fill="#fff" stroke="#cadce6"/>
+    <text x="723" y="100" class="name">创建工单 #3044</text>
+    <text x="723" y="125" class="aside">提交后，首次响应丢失</text>
+    <rect x="607" y="169" width="232" height="77" rx="8" fill="#fff" stroke="#a6d4c9"/>
+    <text x="723" y="200" class="name good">核对指纹，返回原单</text>
+    <text x="723" y="225" class="aside">本次新增 0 张工单</text>
+  </g>
+  <path d="M1 265H863V303Q863 317 849 317H15Q1 317 1 303Z" fill="#15364e"/>
+  <text text-anchor="middle" class="summary" x="432" y="297">两次请求后的数据库增量　　工单 +1　　创建审计 +1　　Outbox +1　　幂等记录 +1</text>
+</svg>

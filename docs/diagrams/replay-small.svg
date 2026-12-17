@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="288" viewBox="0 0 392 288" role="img" aria-labelledby="title desc">
+  <title id="title">响应丢失后的同键重放</title>
+  <desc id="desc">隔离环境的 Java D20 首次创建工单 3044，响应丢失。原键、原内容重试返回同一工单。</desc>
+  <style>
+    text { font: 550 15px -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; fill:#163a53 }
+    .title { font-size:16px; font-weight:650 }
+    .bad { fill:#a43c23 }
+    .good { fill:#086855 }
+    .sum { fill:#f3f8fb; font-size:15px }
+  </style>
+  <rect x="1" y="1" width="390" height="286" rx="12" fill="#f7fafc" stroke="#d1dfe9"/>
+  <g text-anchor="middle">
+    <rect x="12" y="13" width="132" height="34" rx="7" fill="#e2edf8"/>
+    <rect x="248" y="13" width="132" height="34" rx="7" fill="#daefec"/>
+    <text class="title" x="78" y="36">Python Agent</text>
+    <text class="title" x="314" y="36">TicketFlow D20</text>
+    <text x="196" y="70">首次 POST · 创建 #3044</text>
+    <text x="196" y="110" class="bad">201 Created · 响应丢失</text>
+    <text x="196" y="150">重试 POST · 原键与原文</text>
+    <text x="196" y="190" class="good">200 OK · 重放 #3044</text>
+  </g>
+  <g stroke-width="2" fill="none">
+    <path d="M78 47V216M314 47V216" stroke="#adbfce" stroke-width="1.5"/>
+    <path d="M78 79H310M78 159H310" stroke="#366597"/>
+    <path d="M314 119H109" stroke="#bb5232" stroke-dasharray="5 4"/>
+    <path d="M88 114L98 124M88 124L98 114" stroke="#bb5232" stroke-linecap="round" stroke-width="3"/>
+    <path d="M314 199H84" stroke="#098970"/>
+  </g>
+  <path d="M314 79L304 74V84ZM314 159L304 154V164Z" fill="#366597"/>
+  <path d="M78 199L88 194V204Z" fill="#098970"/>
+  <path d="M1 216H391V275Q391 287 379 287H13Q1 287 1 275Z" fill="#15364e"/>
+  <g text-anchor="middle">
+    <text x="196" y="244" class="sum">两次请求，工单只增加一张</text>
+    <text x="196" y="267" class="sum">创建审计、Outbox 和幂等记录各增加一条</text>
+  </g>
+</svg>
