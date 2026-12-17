@@ -4,6 +4,7 @@ import argparse
 import asyncio
 import importlib.metadata
 import json
+import os
 import platform
 import subprocess
 import uuid
@@ -15,6 +16,7 @@ from ticketflow_agent.planner import GPT, PROMPT_VERSION
 from ticketflow_agent.retrieval import CORPUS
 
 from .data import CASES, Fixture, dataset, dump_json, file_hash
+from .meter import MODEL, RATES, Budget, MeteredClient
 from .replay import replay
 from .report import report
 from .score import checks
@@ -33,6 +35,11 @@ async def run(args):
     settings = Settings(model_mode=args.model)
     if settings.model_mode == "openai" and not args.confirm_paid:
         raise SystemExit("Online evaluation requires explicit approval and a request cap.")
+    budget = None
+    if args.ledger or args.budget_usd is not None:
+        if not args.ledger or args.model != "openai" or settings.openai_model != MODEL:
+            raise SystemExit(f"Metered mode requires --model openai, --ledger and {MODEL}")
+        budget = Budget(args.ledger, args.budget_usd)
     cases = dataset(args.cases)
     if args.split != "all":
         cases = [c for c in cases if c.split == args.split]
@@ -80,8 +87,23 @@ async def run(args):
         "tool_limit": settings.tool_limit,
         "read_limit": settings.read_limit,
     }
+    if budget:
+        metadata.update(
+            rates_per_million=list(RATES),
+            service_tier="default",
+            max_output_tokens=1200,
+            max_requests=settings.openai_max_requests,
+            model_timeout=settings.model_timeout,
+            turn_timeout=settings.turn_timeout,
+        )
     dump_json(path / "run.json", metadata)
     planner = GPT.from_environment(settings) if args.model == "openai" else None
+    meter = None
+    if budget:
+        # Keep the credential out of Docker and other lab subprocesses.
+        os.environ.pop("OPENAI_API_KEY", None)
+        meter = MeteredClient(planner.client, budget, metadata["run"])
+        planner = GPT(settings, meter)
     lab = None
     try:
         if args.java:
@@ -95,7 +117,16 @@ async def run(args):
                 config = settings.model_copy(update={"strategy": strategy})
                 for case in cases:
                     fixture = RealFixture(case.fixture, lab) if lab else Fixture(case.fixture)
+                    if meter:
+                        meter.case_id = case.id
+                        meter.strategy = strategy
                     row = await replay(case, fixture, config, planner)
+                    if meter and (
+                        meter.blocked or (not planner.remaining and row["outcome"] == "budget")
+                    ):
+                        raise SystemExit(
+                            "Stopped at request boundary. Check private usage.json before continuing."
+                        )
                     row["run"] = metadata["run"]
                     row["score"] = checks(case, row)
                     print(
@@ -111,11 +142,13 @@ async def run(args):
                         flush=True,
                     )
     finally:
+        if meter:
+            dump_json(path / "usage.json", budget.rows(metadata["run"]))
         if lab:
             lab.close()
         if planner:
             await planner.client.close()
-    table = report(path)
+    table = report(path, RATES if budget else None)
     print(json.dumps({k: v for k, v in table.items() if not k.startswith("group/")}, indent=2))
 
 
@@ -128,6 +161,10 @@ def main():
     p.add_argument("--only", help="Comma-separated case IDs")
     p.add_argument("--model", choices=("mock", "openai"), default="mock")
     p.add_argument("--confirm-paid", action="store_true")
+    p.add_argument(
+        "--ledger", type=Path, help="Private cumulative SQLite meter for the pinned model"
+    )
+    p.add_argument("--budget-usd", type=int, help="Whole USD cap shared by all runs on this ledger")
     p.add_argument("--java", type=Path)
     p.add_argument("--private", type=Path)
     asyncio.run(run(p.parse_args()))
