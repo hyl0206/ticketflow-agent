@@ -83,7 +83,10 @@ async def test_responses_dynamic_then_approved_recovery(java, settings):
 async def test_single_batch_structured_output(java, settings):
     seen = []
     lookup = tool("single", mode="find", keyword="门禁")
-    batch = {"calls": [{k: lookup[k] for k in ("name", "arguments")}], "finish": DRAFT}
+    batch = {
+        "calls": [{"name": lookup["name"], "arguments": json.loads(lookup["arguments"])}],
+        "finish": DRAFT,
+    }
 
     async def respond(req):
         seen.append(json.loads(req.content))
@@ -143,3 +146,30 @@ async def test_ambiguous_or_invalid_output(settings, value):
     async with fake_sdk(respond) as sdk:
         with pytest.raises(Failure, match="invalid"):
             await GPT(settings, sdk).decide(frame())
+
+
+@pytest.mark.parametrize(
+    "name,args",
+    [
+        ("submit", {"mode": "find", "keyword": "门禁"}),
+        ("lookup_mine", {"query": "门禁"}),
+        ("lookup_mine", {"mode": "detail", "ticket_id": 101, "page": 1}),
+        ("search_sop", {"query": "工单", "creatorId": 7}),
+        ("lookup_mine", '{"mode":"find"}'),
+    ],
+)
+async def test_batch_rejects_unknown_or_mismatched_read(settings, name, args):
+    async def respond(request):
+        body = json.loads(request.content)
+        schema = body["text"]["format"]["schema"]
+        assert len(schema["properties"]["calls"]["items"]["anyOf"]) == 4
+        slots = json.loads(body["input"][0]["content"])
+        assert slots["intent"]["lookup"]
+        assert not slots["intent"]["create"]
+        return fixture([message({"calls": [{"name": name, "arguments": args}], "finish": DRAFT})])
+
+    settings.allow_paid_api = True
+    settings.openai_max_requests = 1
+    async with fake_sdk(respond) as sdk:
+        with pytest.raises(Failure, match="invalid"):
+            await GPT(settings, sdk).batch(frame())
