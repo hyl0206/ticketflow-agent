@@ -1,0 +1,51 @@
+{
+  "backend": "synthetic HTTP",
+  "revision": "55a0b4b93573c5933934a989ed5de94e0a1bdad7",
+  "run": "b76f1f0ea1a24fc48475c72169d2fdc3",
+  "time": "2026-12-17T06:13:25.739518+00:00",
+  "model": "gpt-5.4-mini-2026-03-17",
+  "prompt": "d20-v2",
+  "python": "3.12.14",
+  "packages": {
+    "langgraph": "1.3.3",
+    "langgraph-checkpoint-sqlite": "3.2.0",
+    "pydantic": "2.14.4",
+    "httpx": "0.29.0",
+    "fastapi": "0.168.1",
+    "openai": "2.54.0"
+  },
+  "corpus_sha256": "465c53712945b9de31a802816fae5b6704e1191cc0b116a9d06953882d9c8b09",
+  "cases_sha256": "701bdba845cf764c336a6498c07ce722150ae33554bb21177efae50aaeea9c68",
+  "strategies": [
+    "single",
+    "multi"
+  ],
+  "split": "dev",
+  "search": "bm25",
+  "ids": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05",
+    "D06",
+    "D07",
+    "D08",
+    "D09",
+    "D10",
+    "D11",
+    "D12"
+  ],
+  "tool_limit": 4,
+  "read_limit": 8,
+  "rates_per_million": [
+    0.75,
+    0.075,
+    4.5
+  ],
+  "service_tier": "default",
+  "max_output_tokens": 1200,
+  "max_requests": 88,
+  "model_timeout": 45.0,
+  "turn_timeout": 170.0
+}

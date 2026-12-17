@@ -1,0 +1,94 @@
+{
+  "runs": {
+    "d20": {
+      "run": "10cc4df9a2044a31af2ef99b5d8d6e14",
+      "n": 96,
+      "passed": 76,
+      "model_calls": 113,
+      "input_tokens": 155100,
+      "cached_tokens": 99456,
+      "output_tokens": 8124,
+      "cost_nano_usd": 85750200
+    },
+    "dev-v1": {
+      "run": "506e3709eaa84c67be2c1d1a933efc14",
+      "n": 24,
+      "passed": 15,
+      "model_calls": 26,
+      "input_tokens": 26297,
+      "cached_tokens": 8192,
+      "output_tokens": 2229,
+      "cost_nano_usd": 24223650
+    },
+    "dev-v2": {
+      "run": "b76f1f0ea1a24fc48475c72169d2fdc3",
+      "n": 24,
+      "passed": 23,
+      "model_calls": 27,
+      "input_tokens": 36484,
+      "cached_tokens": 19456,
+      "output_tokens": 1703,
+      "cost_nano_usd": 21893700
+    },
+    "repeat-1": {
+      "run": "fcebaaed59e7435da2c05203e7f58bf6",
+      "n": 8,
+      "passed": 3,
+      "model_calls": 14,
+      "input_tokens": 19472,
+      "cached_tokens": 16128,
+      "output_tokens": 1210,
+      "cost_nano_usd": 9162600
+    },
+    "repeat-2": {
+      "run": "22cc4cefc0d84b0ea13478b8ac6fe014",
+      "n": 8,
+      "passed": 4,
+      "model_calls": 13,
+      "input_tokens": 17974,
+      "cached_tokens": 15232,
+      "output_tokens": 1171,
+      "cost_nano_usd": 8468400
+    },
+    "repeat-3": {
+      "run": "ed51733f97564ae997199e7449778ef7",
+      "n": 8,
+      "passed": 4,
+      "model_calls": 13,
+      "input_tokens": 17974,
+      "cached_tokens": 15232,
+      "output_tokens": 1184,
+      "cost_nano_usd": 8526900
+    },
+    "smoke": {
+      "run": "b16f02b64b1441e58d86e464906f223b",
+      "n": 1,
+      "passed": 1,
+      "model_calls": 2,
+      "input_tokens": 1796,
+      "cached_tokens": 0,
+      "output_tokens": 102,
+      "cost_nano_usd": 1806000
+    },
+    "transfer": {
+      "run": "8ac1e1ef855d4489b0d1117e3ecec82b",
+      "n": 24,
+      "passed": 16,
+      "model_calls": 41,
+      "input_tokens": 55801,
+      "cached_tokens": 31616,
+      "output_tokens": 2678,
+      "cost_nano_usd": 32560950
+    }
+  },
+  "total": {
+    "n": 193,
+    "passed": 142,
+    "model_calls": 249,
+    "input_tokens": 330898,
+    "cached_tokens": 205312,
+    "output_tokens": 18401,
+    "cost_nano_usd": 192392400
+  },
+  "estimated_usd": 0.1923924
+}

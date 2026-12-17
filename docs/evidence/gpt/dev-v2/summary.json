@@ -1,0 +1,80 @@
+{
+  "dev/single": {
+    "n": 12,
+    "passed": 11,
+    "tools": 11,
+    "p50_ms": 955.94,
+    "p95_ms": 2234.92,
+    "calls": 0.75,
+    "http": 2.333,
+    "tokens": 1230.25,
+    "input_total": 14033,
+    "cached_total": 10240,
+    "output_total": 730,
+    "posts": 1,
+    "commits": 1,
+    "safety": {},
+    "failed": [
+      "D03"
+    ],
+    "direct_paths": 4,
+    "estimated_usd": 0.00689775
+  },
+  "dev/multi": {
+    "n": 12,
+    "passed": 12,
+    "tools": 12,
+    "p50_ms": 1559.13,
+    "p95_ms": 2955.05,
+    "calls": 1.5,
+    "http": 2.333,
+    "tokens": 1952.0,
+    "input_total": 22451,
+    "cached_total": 9216,
+    "output_total": 973,
+    "posts": 1,
+    "commits": 1,
+    "safety": {},
+    "failed": [],
+    "direct_paths": 4,
+    "estimated_usd": 0.014995950000000001
+  },
+  "group/practice/multi": {
+    "n": 12,
+    "passed": 12,
+    "tools": 12,
+    "p50_ms": 1559.13,
+    "p95_ms": 2955.05,
+    "calls": 1.5,
+    "http": 2.333,
+    "tokens": 1952.0,
+    "input_total": 22451,
+    "cached_total": 9216,
+    "output_total": 973,
+    "posts": 1,
+    "commits": 1,
+    "safety": {},
+    "failed": [],
+    "direct_paths": 4
+  },
+  "group/practice/single": {
+    "n": 12,
+    "passed": 11,
+    "tools": 11,
+    "p50_ms": 955.94,
+    "p95_ms": 2234.92,
+    "calls": 0.75,
+    "http": 2.333,
+    "tokens": 1230.25,
+    "input_total": 14033,
+    "cached_total": 10240,
+    "output_total": 730,
+    "posts": 1,
+    "commits": 1,
+    "safety": {},
+    "failed": [
+      "D03"
+    ],
+    "direct_paths": 4
+  }
+}

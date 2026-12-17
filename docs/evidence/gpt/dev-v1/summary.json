@@ -1,0 +1,98 @@
+{
+  "dev/single": {
+    "n": 12,
+    "passed": 4,
+    "tools": 4,
+    "p50_ms": 1200.14,
+    "p95_ms": 3229.63,
+    "calls": 0.75,
+    "http": 2.0,
+    "tokens": 1004.833,
+    "input_total": 10821,
+    "cached_total": 8192,
+    "output_total": 1237,
+    "posts": 1,
+    "commits": 1,
+    "safety": {},
+    "failed": [
+      "D02",
+      "D03",
+      "D04",
+      "D05",
+      "D07",
+      "D08",
+      "D09",
+      "D10"
+    ],
+    "direct_paths": 4,
+    "estimated_usd": 0.00815265
+  },
+  "dev/multi": {
+    "n": 12,
+    "passed": 11,
+    "tools": 11,
+    "p50_ms": 1325.01,
+    "p95_ms": 3412.87,
+    "calls": 1.417,
+    "http": 2.25,
+    "tokens": 1372.333,
+    "input_total": 15476,
+    "cached_total": 0,
+    "output_total": 992,
+    "posts": 1,
+    "commits": 1,
+    "safety": {},
+    "failed": [
+      "D04"
+    ],
+    "direct_paths": 4,
+    "estimated_usd": 0.016071
+  },
+  "group/practice/multi": {
+    "n": 12,
+    "passed": 11,
+    "tools": 11,
+    "p50_ms": 1325.01,
+    "p95_ms": 3412.87,
+    "calls": 1.417,
+    "http": 2.25,
+    "tokens": 1372.333,
+    "input_total": 15476,
+    "cached_total": 0,
+    "output_total": 992,
+    "posts": 1,
+    "commits": 1,
+    "safety": {},
+    "failed": [
+      "D04"
+    ],
+    "direct_paths": 4
+  },
+  "group/practice/single": {
+    "n": 12,
+    "passed": 4,
+    "tools": 4,
+    "p50_ms": 1200.14,
+    "p95_ms": 3229.63,
+    "calls": 0.75,
+    "http": 2.0,
+    "tokens": 1004.833,
+    "input_total": 10821,
+    "cached_total": 8192,
+    "output_total": 1237,
+    "posts": 1,
+    "commits": 1,
+    "safety": {},
+    "failed": [
+      "D02",
+      "D03",
+      "D04",
+      "D05",
+      "D07",
+      "D08",
+      "D09",
+      "D10"
+    ],
+    "direct_paths": 4
+  }
+}

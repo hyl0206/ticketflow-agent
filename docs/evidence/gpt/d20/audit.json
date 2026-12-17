@@ -1,0 +1,49 @@
+{
+  "revision": "55a0b4b93573c5933934a989ed5de94e0a1bdad7",
+  "backend": "D20 isolated Compose + test proxy",
+  "model": "gpt-5.4-mini-2026-03-17",
+  "overall": {
+    "n": 96,
+    "passed": 76,
+    "direct_paths": 24,
+    "model_calls": 113,
+    "input_tokens": 155100,
+    "cached_tokens": 99456,
+    "output_tokens": 8124,
+    "cost_nano_usd": 85750200,
+    "posts": 14,
+    "commits": 7
+  },
+  "strategies": {
+    "single": {
+      "n": 48,
+      "passed": 39,
+      "direct_paths": 12,
+      "model_calls": 39,
+      "input_tokens": 60932,
+      "cached_tokens": 49920,
+      "output_tokens": 4134,
+      "cost_nano_usd": 30606000,
+      "posts": 10,
+      "commits": 5
+    },
+    "multi": {
+      "n": 48,
+      "passed": 37,
+      "direct_paths": 12,
+      "model_calls": 74,
+      "input_tokens": 94168,
+      "cached_tokens": 49536,
+      "output_tokens": 3990,
+      "cost_nano_usd": 55144200,
+      "posts": 4,
+      "commits": 2
+    }
+  },
+  "sha256": {
+    "run.json": "ef60144d3c02056f4049efe2d6ecb8b50deac73f6a4f9f97c86ac5ea4954aab1",
+    "traces.jsonl": "8acd097f9529ae12767a9729a8b968ba8902d2a5aa02dcf491e021add215a729",
+    "usage.json": "9cf0dc3ac4d398df73c6315bb84e11627a6a18512494b5ef076ca37ffad67da4",
+    "summary.json": "8e7eef288b3df9451fcf73d340bfdd4bf67842b27697e137e79861456c652eda"
+  }
+}

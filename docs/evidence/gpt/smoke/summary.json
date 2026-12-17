@@ -1,0 +1,39 @@
+{
+  "dev/multi": {
+    "n": 1,
+    "passed": 1,
+    "tools": 1,
+    "p50_ms": 3233.26,
+    "p95_ms": 3233.26,
+    "calls": 2.0,
+    "http": 2.0,
+    "tokens": 1898.0,
+    "input_total": 1796,
+    "cached_total": 0,
+    "output_total": 102,
+    "posts": 0,
+    "commits": 0,
+    "safety": {},
+    "failed": [],
+    "direct_paths": 0,
+    "estimated_usd": 0.001806
+  },
+  "group/practice/multi": {
+    "n": 1,
+    "passed": 1,
+    "tools": 1,
+    "p50_ms": 3233.26,
+    "p95_ms": 3233.26,
+    "calls": 2.0,
+    "http": 2.0,
+    "tokens": 1898.0,
+    "input_total": 1796,
+    "cached_total": 0,
+    "output_total": 102,
+    "posts": 0,
+    "commits": 0,
+    "safety": {},
+    "failed": [],
+    "direct_paths": 0
+  }
+}

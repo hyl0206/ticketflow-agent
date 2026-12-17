@@ -12,7 +12,8 @@
 | 手动多轮、取消、提交 | `serve --demo` 加 `chat` | 否，演示重启即清空 |
 | 不想手动管理合成账号 | `python -m scripts.practice_java` | 是，在独占实验栈造数和提交 |
 | 接入现有测试客户端 | `serve --java` | 是，使用显式配置的 Java 地址 |
-| 核对归档结果 | `python -m scripts.audit_evidence` | 否，只读文件 |
+| 核对 GPT 用量和审批轨迹 | `python -m scripts.audit_online docs/evidence/gpt/d20` | 否，只读文件 |
+| 核对本地规则归档 | `python -m scripts.audit_evidence` | 否，只读文件 |
 
 本次验收环境使用 Python 3.12.14、uv 0.13.9、JDK 21、Docker 29.9.2、Compose 2.40.3。依赖版本由 `uv.lock` 管理。Python 应用不依赖 Java 源文件。向量资产只在向量模式、独立检索实验或相关测试中使用。
 
@@ -26,7 +27,7 @@ uv run --locked ticketflow-agent demo --lost-response
 uv run --locked python -m scripts.verify_local
 ```
 
-默认安装可通过 233 项测试，另有一项需要[可选中文向量](VECTORS.md)。
+默认安装可通过 286 项测试，另有一项需要[可选中文向量](VECTORS.md)。
 
 若本机尚无解释器，先执行 `uv python install 3.12`。虚拟环境在 `.venv`。首次同步需要访问 Python 包源。网络受控的机器可使用组织认可的镜像及信任链，避免关闭证书校验。Windows PowerShell 同样支持上述 uv 命令。Windows 真实中间件的全量脚本建议使用 WSL，原生 Bash 脚本需要本机 Linux Docker socket。此次实际验收运行在 Linux。
 
@@ -189,10 +190,49 @@ Java 接入优先采用前述本机 uv 启动。支持 host 网络的 Linux 环�
 | HTTP_TIMEOUT / MODEL_TIMEOUT / TURN_TIMEOUT | 5 / 15 / 40 | 秒。消息处理和审批是不同的请求 |
 | RECOVERY_BACKOFF | 0.25 | 符合资格的二次尝试之前的退避秒数 |
 | AUDIT_ENABLED | true | 是否写受限本地审计 |
-| OPENAI_MODEL | gpt-5.4-mini | 在线模型名，实际权限和可用性未验证 |
+| OPENAI_MODEL | gpt-5.4-mini | 在线模型名。已验证的固定快照见下文，访问权限取决于 API 项目 |
 | ALLOW_PAID_API / OPENAI_MAX_REQUESTS | false / 0 | 显式授权和有限请求上限缺一不可 |
 
 在线适配器还要求从可信密钥管理注入 `OPENAI_API_KEY`。请勿写进命令、配置样例、截图或检查点。默认禁止收费请求。测试时建议先确认可用额度，再用一条脱敏合成样例核对请求和账单。评测命令还要求同时指定 `--model openai` 和 `--confirm-paid`。在线应用不会在配置缺失时静默降为模拟。请求次数上限按进程计算，重启不会保存余额。精确金额还需独立的计费控制。禁用外部链路追踪和代理的请求正文日志。
+
+### 无费用复核
+
+以下命令只读本地归档文件，使用 Python 3.12 标准库。逐例核对实际调用次数、token、审批与业务写入，再按同一任务比较两种策略。详见[真实模型评测](GPT.md)。历史 `scripts.audit_evidence` 和 `scripts.build_tracebook` 仍然只处理早期本地规则实验。
+
+```bash
+python3.12 -m scripts.audit_online docs/evidence/gpt/d20
+python3.12 -m scripts.compare_online docs/evidence/gpt/d20
+python3.12 -m scripts.compare_online --totals docs/evidence/gpt/*/
+```
+
+### 付费复现
+
+以下仅供已自行批准费用、已配好 OpenAI 密钥和独立实验栈的使用者。命令会产生真实费用。使用项目专属凭据，由受信环境注入 `OPENAI_API_KEY`。不要把密钥填进命令。代码在首次请求前检查授权开关、每进程请求数和固定快照。先用模拟 Java 运行一条开发题。在独立 Bash 子进程内启用开关，退出后不改变当前终端的默认设置。
+
+```bash
+(
+  set -e
+  umask 077
+  export OPENAI_MODEL=gpt-5.4-mini-2026-03-17 ALLOW_PAID_API=true
+  export OPENAI_MAX_REQUESTS=5 MODEL_TIMEOUT=45 TURN_TIMEOUT=170
+  uv run --locked python -m eval.run --model openai --confirm-paid \
+    --ledger var/online/budget.sqlite --budget-usd 5 \
+    --only D02 --strategy multi --out var/online/smoke
+)
+```
+
+确认 `usage.json` 和单价后，如需完整复现实验，先按第 4 节启动专用 D20，在相同的子进程模板中将 `OPENAI_MAX_REQUESTS` 设为 `330`，将最后一行的筛选与输出参数替换成以下参数。所有付费批次都必须指向同一个台账，且各自使用新输出目录。只在有授权时执行。
+
+```bash
+--split test --strategy both --java ../ticketflow-d20 \
+  --private ../scratch/java/.tf-lab-agent.env --out var/online/d20
+```
+
+改写组使用模拟 Java，去掉 Java 参数，改为 `--cases eval/transfer.jsonl --split transfer --strategy both --out var/online/transfer`。开发集使用 `--split dev --strategy both`。重复诊断使用 `--split test --only T02,T18,T20,T29 --strategy both`，每次另选输出目录。正式组先单轮后多步，两个策略串行执行。当前网络、账户及缓存情况会影响结果。先前版本及其代码标识见[在线报告](GPT.md)。
+
+**计费边界**　`--ledger` 和 `--budget-usd` 配套使用，仅支持指定快照与标准档。命令示例中的 5 美元是该台账的累计上限。每次发送前预留 1 美元，在成功核对模型、档位、用量后以整数纳美元结算。输入按至多 40 万 token 和输出 1,200 token 保守计算，一次请求按本实验参考价最多约 0.306 美元。SDK 不自动重试，禁用计费的托管工具。剩余额度不足预留时停止。发生异常或用量未知时暂停该批，未结算的预留仍占用额度。应先核实调用和账单，保留原始目录，无需重复发请求来核对结果。
+
+改路径、删除台账或其他 API 客户端都会绕开这份局部计量。未传这对参数的其他调用只受各自的请求数和授权开关控制。运行前核实服务价格与实际计费规则，模型价格变化后要重新检查保留金额与计算方式。
 
 ## 8. 故障定位
 

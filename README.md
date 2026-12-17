@@ -4,7 +4,7 @@
 
 **Python 3.12 · FastAPI · LangGraph · OpenAI Responses API · SQLite · HTTPX**
 
-[快速运行](#快速运行) · [架构](docs/ARCHITECTURE.md) · [评测](docs/EVALUATION.md) · [联调](docs/RUNBOOK.md) · [已知限制](docs/REVIEW.md)
+[快速运行](#快速运行) · [架构](docs/ARCHITECTURE.md) · [真实 GPT 评测](docs/GPT.md) · [本地基线](docs/EVALUATION.md) · [联调](docs/RUNBOOK.md) · [已知限制](docs/REVIEW.md)
 
 ## 重试会多建一张工单吗？
 
@@ -72,17 +72,23 @@ uv run --locked ticketflow-agent chat --sid vpn
 
 [四个只读工具](docs/evidence/final/readonly-tools.json) · [OpenAPI](docs/evidence/final/openapi.json) · [LangGraph 状态图](docs/ARCHITECTURE.md#一条消息如何改变下一步)
 
-## 评测结果
+## 多步规划能提高完成率吗？
 
-以下任务均使用**本地规则规划器和合成业务数据**。Java 组实际运行 Spring Boot、MySQL、Redis 和 RabbitMQ，部分故障由测试代理注入。[OpenAI 官方 SDK 适配器](src/ticketflow_agent/planner.py) 已做[模拟传输测试](tests/test_sdk_review.py)，尚未测量真实 GPT 的质量、时延或费用。
+在 [48 个回归任务](eval/cases.jsonl#L13-L60)上，使用 `gpt-5.4-mini-2026-03-17` 连接隔离的 Java D20 服务。两种策略都能查询工单与手册，区别在于每条用户消息只规划一次，还是可以看完工具返回再决定下一步。账号、工单和故障描述均为合成数据。
 
-| 任务集 | 单轮规划 | 多步规划 |
+| 同题对照 | 单轮 | 多步 |
 |---|---:|---:|
-| [模拟 Java 服务，正式回归](docs/evidence/final/offline/report.md) | 47/48 | 48/48 |
-| [真实 Java D20，正式回归](docs/evidence/final/java/report.md) | 47/48 | 48/48 |
-| [额外改写，模拟服务](docs/evidence/final/transfer/report.md) | 10/12 | 12/12 |
+| [GPT + Java D20，全部任务](docs/evidence/gpt/d20/paired.md) | **39/48** | **37/48** |
+| 其中实际调用 GPT 的任务 | 27/36 | 25/36 |
+| 其中走固定逻辑或提前结束的任务 | 12/12 | 12/12 |
+| [GPT + 模拟 Java，另 12 道改写题](docs/evidence/gpt/transfer/paired.md) | 9/12 | 7/12 |
+| [本地规则 + Java D20，历史基线](docs/evidence/final/java/report.md) | 47/48 | 48/48 |
 
-**多步规划的收益有多大？** [T02](eval/cases.jsonl#L14) 问「我想看看打印那个单到哪了」。单轮查到唯一候选后仍让员工选择，多步继续读详情，核对归属后回答「处理中」。在 D20 正式集上，多步平均每题的本地决策次数从 0.812 增至 1.812，只有这一题改变了结果。样本不足以证明普遍优势。
+**多步在组合查询上多做对了两题，在审批和异常恢复上丢分更多。** 例如 [T20](eval/cases.jsonl#L32) 要求查旧单、找手册、确认没有同类活跃工单后再拟单。单轮查到了已关闭的旧单，却漏掉本轮查重。多步只查了手册。两组都未产生预览，也都没有越过审批去建单。
+
+**写入保护单独验证。** 在 [T29](eval/cases.jsonl#L41) 中，代理丢弃 Java 的首次成功响应。两组都用原幂等键与原文重试，分别取回各自的回执，每组只新增一张单。多步组有 8 道题缺少审批预览，相关审批没有执行，不能据此判断后续恢复能力。
+
+D20 两组分别发出 39 和 74 次 Responses 请求。实际调用模型的任务 P95 从 2.49 秒升至 3.08 秒，合计估算费用约 0.086 美元。单次小样本不足以判断策略的普遍优劣。[查看模型版本、分组、失败复盘与全部费用](docs/GPT.md) · [逐次用量](docs/evidence/gpt/d20/usage.json)
 
 **为什么默认用 BM25？** 在 11 个有依据的手册问题中，BM25 首位命中 11 个，向量检索命中 10 个。换一组压力题，启用向量回退让正确引用从 3/4 提高到 4/4，但另有两条改写仍被过度拒答。[查看排名、引用与拒答对照](docs/evidence/m3/retrieval.md)
 
@@ -93,12 +99,14 @@ uv run --locked ticketflow-agent chat --sid vpn
 uv run --locked python -m scripts.verify_local
 uv run --locked python -m eval.run --out var/run-01
 uv run --locked python -m eval.report var/run-01
+uv run --locked python -m scripts.audit_online docs/evidence/gpt/d20
+uv run --locked python -m scripts.compare_online docs/evidence/gpt/d20
 uv run --locked python -m scripts.audit_evidence
 uv run --locked python -m scripts.build_tracebook
 ```
 
-- [默认环境](docs/evidence/final/python-default.json) 233 项通过、1 项跳过。按[向量说明](docs/VECTORS.md)准备资源后，[完整测试](docs/evidence/final/python-suite.json) 234 项通过，语句覆盖率 93.49%。
-- 回放请使用新输出目录。最后两条命令读取仓库内的归档记录，复算 [264 次任务](docs/evidence/final/audit.json)，并生成可离线打开的 `var/reading/TicketFlow-Traces.html`。
+- [默认环境](docs/evidence/gpt/python-default.json) 286 项通过、1 项跳过。按[向量说明](docs/VECTORS.md)准备资源后，[完整测试](docs/evidence/gpt/python-with-vectors.json) 287 项通过，语句覆盖率 93.62%。
+- 以上命令不调用付费模型。回放请使用新输出目录。最后两条命令读取仓库内的归档记录，复算 [264 次任务](docs/evidence/final/audit.json)，并生成可离线打开的 `var/reading/TicketFlow-Traces.html`。
 - 真实 Java 环境的建立、身份验证和故障注入见[实验手册](docs/RUNBOOK.md)。[同名会话并发读取](docs/READS.md)和 [Java 自有测试](docs/evidence/final/java-suite.json)分别统计。
 
 </details>

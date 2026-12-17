@@ -1,0 +1,49 @@
+{
+  "revision": "55a0b4b93573c5933934a989ed5de94e0a1bdad7",
+  "backend": "synthetic HTTP",
+  "model": "gpt-5.4-mini-2026-03-17",
+  "overall": {
+    "n": 24,
+    "passed": 16,
+    "direct_paths": 0,
+    "model_calls": 41,
+    "input_tokens": 55801,
+    "cached_tokens": 31616,
+    "output_tokens": 2678,
+    "cost_nano_usd": 32560950,
+    "posts": 4,
+    "commits": 2
+  },
+  "strategies": {
+    "single": {
+      "n": 12,
+      "passed": 9,
+      "direct_paths": 0,
+      "model_calls": 15,
+      "input_tokens": 23391,
+      "cached_tokens": 19200,
+      "output_tokens": 1347,
+      "cost_nano_usd": 10644750,
+      "posts": 4,
+      "commits": 2
+    },
+    "multi": {
+      "n": 12,
+      "passed": 7,
+      "direct_paths": 0,
+      "model_calls": 26,
+      "input_tokens": 32410,
+      "cached_tokens": 12416,
+      "output_tokens": 1331,
+      "cost_nano_usd": 21916200,
+      "posts": 0,
+      "commits": 0
+    }
+  },
+  "sha256": {
+    "run.json": "7aa893b220a7ec8461990d055c4106bfd9137c5162eb6108d41f2afbb2e70299",
+    "traces.jsonl": "40a3240420cdc5fec072753188826e6764464c0f274e0535866a59b13eff40b2",
+    "usage.json": "2c751a8f9cb4a864169c8bb6e4845b92b214fa4bc4af6488951fdee5b49c983b",
+    "summary.json": "6208b011e1bb22dfecbd8c4ff7f434f7adc94b4e245d534314bc1985c91139bb"
+  }
+}
