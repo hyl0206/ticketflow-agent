@@ -1,0 +1,3 @@
+# Evaluation manifests hash the checked-out corpus, fixtures and source bytes.
+# Keep fresh Windows clones consistent with the archived Linux measurements.
+* text=auto eol=lf
