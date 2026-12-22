@@ -4,6 +4,8 @@
 
 **Python 3.12 · FastAPI · LangGraph · OpenAI Responses API · SQLite · HTTPX**
 
+**混合策略已加入本地演示。** 明确报修由工作流核对旧单并查重，跨来源查询保留动态规划。48 个合成回归任务在两种离线策略下均通过，本地规划器调用从 87 次减至 30 次。[设计与复测](docs/HYBRID.md) · [逐题证据](docs/evidence/hybrid/check.json) · [测试报告](docs/evidence/hybrid/python.json)
+
 [快速运行](#快速运行) · [架构](docs/ARCHITECTURE.md) · [真实 GPT 评测](docs/GPT.md) · [本地基线](docs/EVALUATION.md) · [联调](docs/RUNBOOK.md) · [已知限制](docs/REVIEW.md)
 
 ## 重试会多建一张工单吗？
@@ -73,6 +75,8 @@ uv run --locked ticketflow-agent chat --sid vpn
 [四个只读工具](docs/evidence/final/readonly-tools.json) · [OpenAPI](docs/evidence/final/openapi.json) · [LangGraph 状态图](docs/ARCHITECTURE.md#一条消息如何改变下一步)
 
 ## 多步规划能提高完成率吗？
+
+以下是引入混合策略前的真实 GPT 实验。混合策略本轮只做了离线验证。接入隔离 Java 服务时可通过环境变量 `STRATEGY=hybrid` 启用，缺省仍为 `multi`。
 
 在 [48 个回归任务](eval/cases.jsonl#L13-L60)上，使用 `gpt-5.4-mini-2026-03-17` 连接隔离的 Java D20 服务。两种策略都能查询工单与手册，区别在于每条用户消息只规划一次，还是可以看完工具返回再决定下一步。账号、工单和故障描述均为合成数据。
 

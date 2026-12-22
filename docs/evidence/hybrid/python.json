@@ -1,0 +1,44 @@
+{
+  "python": "3.12.16",
+  "model": "mock",
+  "packages": {
+    "pytest": "9.2.0",
+    "pytest-cov": "7.1.0",
+    "ruff": "0.17.7",
+    "ty": "1.4.0"
+  },
+  "checked": [
+    "ruff check .",
+    "ruff format --check .",
+    "ruff check --select S,B,ASYNC,LOG src",
+    "ty check src/ticketflow_agent"
+  ],
+  "tests": 333,
+  "passed": 333,
+  "skipped": 0,
+  "failed": 0,
+  "errors": 0,
+  "by_module": {
+    "tests.test_audit_online": 32,
+    "tests.test_cli": 10,
+    "tests.test_evidence_review": 13,
+    "tests.test_hybrid_planning": 12,
+    "tests.test_hybrid_report": 4,
+    "tests.test_hybrid_scope": 17,
+    "tests.test_language_review": 23,
+    "tests.test_m1": 24,
+    "tests.test_m2": 12,
+    "tests.test_m3": 16,
+    "tests.test_m4": 21,
+    "tests.test_m5": 77,
+    "tests.test_meter": 16,
+    "tests.test_responses": 8,
+    "tests.test_retrieval_policy": 13,
+    "tests.test_review": 22,
+    "tests.test_sdk_review": 13
+  },
+  "src_statements": 2123,
+  "src_covered": 1991,
+  "coverage_percent": 93.78,
+  "pretrained_vectors_available": true
+}

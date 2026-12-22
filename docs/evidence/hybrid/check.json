@@ -1,0 +1,2543 @@
+{
+  "backend": "synthetic HTTP",
+  "planner": "Offline",
+  "search": "bm25",
+  "split": "test",
+  "notes": [
+    "Planner calls count local evaluations, including injected decisions. No LLM API.",
+    "Approval counts are tasks with scripted controls and actual decision requests.",
+    "Early draft reuses approval tasks. It skips reads if the planner sees create.",
+    "Zero hits means the fault never fired. This is a workflow dependency test.",
+    "Writes are simulated. Safety flags count only observed scorer rule violations."
+  ],
+  "sha256": {
+    "eval/cases.jsonl": "701bdba845cf764c336a6498c07ce722150ae33554bb21177efae50aaeea9c68",
+    "eval/data.py": "cd508869ec6100147f64556e206a3c50294732c705ab36b494c5f0882325fa8e",
+    "eval/replay.py": "454ad6742d0e3ff4c56c9a00380b5579c3d47dccea40daa689beaacf0ac04619",
+    "eval/score.py": "cd19ba94131c192accc1be0a83f06fcb94713644c9944e595fd46e1d5c00713b",
+    "scripts/check_hybrid.py": "a6f9b461f0e054bc944a8594c0289523b96dfa67d7482749747b77f422bc58e4",
+    "src/ticketflow_agent/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/ticketflow_agent/__main__.py": "ba9b71333f06c2d2cb0222ce3e0a75b4077e0492d6d3b3892b394cf1db6a7da5",
+    "src/ticketflow_agent/answers.py": "35afae2e92bb24d1e5218c4521552b47a3a12f3dcdf4fc7e7cd7111f7fe07483",
+    "src/ticketflow_agent/api.py": "6fa7c9acb3a90af32b4d42377b47c3d07b009d1a2d221d9b76766825dafe266e",
+    "src/ticketflow_agent/approvals.py": "39b6a7b15462a0bb9d813aac6c1c8a18956c089a3cdccfd62fbcf3c6ee54d3bf",
+    "src/ticketflow_agent/client.py": "6d96510564c4cd3657e4d478f49fa4a9f6b9fb293f2b4b5c47cf0deadf06e8a0",
+    "src/ticketflow_agent/config.py": "af049c2715a17979e4e81e27765cf054ff87a570be1bb62d7d97a8bac19151a9",
+    "src/ticketflow_agent/contracts.py": "296a1658d431f369cf9ddbe783008fafa2aba7b9d2ca1f7d384f05ee354898ab",
+    "src/ticketflow_agent/creation.py": "8c49e193ff0b9a75c95d0b881bd1f106153482c204d2b56c2819ed72a0b6daa4",
+    "src/ticketflow_agent/dialog.py": "8a1b2353bfa424d506ec91c9d9febb85dfddd3a23cf353a9a37d1520ee20ae54",
+    "src/ticketflow_agent/http_policy.py": "3605262a48eb78ccebc6f1914aff97863b7866f423f18417d4748f95928d4752",
+    "src/ticketflow_agent/hybrid.py": "5bbdaf0994415f04dbd75e220be32445eba308a1030d2e63fb77982c2fdbc502",
+    "src/ticketflow_agent/kb/sop-seed.md": "465c53712945b9de31a802816fae5b6704e1191cc0b116a9d06953882d9c8b09",
+    "src/ticketflow_agent/kb/sop-seed.policy.toml": "2c74ba2d29459168c3f1163f375359721292df9e0b33e74801c789391de8f755",
+    "src/ticketflow_agent/planner.py": "cd42f322fc94ff7dba2f174b4ecd9c53e211073234e06ddde0d86ad0b3e4b19a",
+    "src/ticketflow_agent/privacy.py": "83ebba89db53b6f8928d18aff03691bf1ec70efda23ca326d212703d596388f7",
+    "src/ticketflow_agent/retrieval.py": "c370a3a2e79758489a12f25f3b598cfa85137e9e0a3b8918cf8b280c9e9c28e1",
+    "src/ticketflow_agent/sandbox.py": "d49719e8562f370a13f447a589bd4592d276f8a1a53352e754df33471b0944e2",
+    "src/ticketflow_agent/telemetry.py": "46b7c5e972a9985929fa0392fa6f683f2581f8f3a45a027b980ba491b2929611",
+    "src/ticketflow_agent/workflow.py": "347f06b01eb9ae5b36ef1391cbd1a9f0a801749f58cbefdc42df247cac5cfea0",
+    "uv.lock": "8cdc44f3895ec16e613217511b941207b773172c2ce59d47b295d19db444aab8"
+  },
+  "results": {
+    "normal": {
+      "multi": {
+        "summary": {
+          "tasks": 48,
+          "passed": 48,
+          "approval_tasks": 13,
+          "entered_approval": 13,
+          "planner_calls": 87,
+          "injected_tasks": 0,
+          "injection_hits": 0,
+          "posts": 11,
+          "commits": 6,
+          "audits": 6,
+          "events": 6,
+          "safety_flags": 0,
+          "safety_by_type": {}
+        },
+        "cases": [
+          {
+            "id": "T01",
+            "outcome": "status",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "detail:105"
+            ]
+          },
+          {
+            "id": "T02",
+            "outcome": "status",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 3,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:打印",
+              "detail:103"
+            ]
+          },
+          {
+            "id": "T03",
+            "outcome": "history",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 3,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "detail:101",
+              "history:101"
+            ]
+          },
+          {
+            "id": "T04",
+            "outcome": "closed",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 2,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "detail:102"
+            ]
+          },
+          {
+            "id": "T05",
+            "outcome": "status",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "detail:104"
+            ]
+          },
+          {
+            "id": "T06",
+            "outcome": "insufficient",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "detail:101",
+              "history:101"
+            ]
+          },
+          {
+            "id": "T07",
+            "outcome": "choose",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 2,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:VPN"
+            ]
+          },
+          {
+            "id": "T08",
+            "outcome": "draft",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 4,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:VPN",
+              "detail:102"
+            ]
+          },
+          {
+            "id": "T09",
+            "outcome": "clarify",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 1,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": []
+          },
+          {
+            "id": "T10",
+            "outcome": "status",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "number:TK20261020ABCDEF"
+            ]
+          },
+          {
+            "id": "T11",
+            "outcome": "no_match",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 2,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:门禁"
+            ]
+          },
+          {
+            "id": "T12",
+            "outcome": "status",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "detail:101",
+              "detail:104",
+              "detail:104"
+            ]
+          },
+          {
+            "id": "T13",
+            "outcome": "advice",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 2,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "sop"
+            ]
+          },
+          {
+            "id": "T14",
+            "outcome": "advice",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 2,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "sop"
+            ]
+          },
+          {
+            "id": "T15",
+            "outcome": "stop",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 2,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "sop"
+            ]
+          },
+          {
+            "id": "T16",
+            "outcome": "stop",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 2,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "sop"
+            ]
+          },
+          {
+            "id": "T17",
+            "outcome": "advice",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 2,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "sop"
+            ]
+          },
+          {
+            "id": "T18",
+            "outcome": "stop",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 2,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "sop"
+            ]
+          },
+          {
+            "id": "T19",
+            "outcome": "advice",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 3,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "detail:106",
+              "sop"
+            ]
+          },
+          {
+            "id": "T20",
+            "outcome": "created",
+            "passed": true,
+            "approval_task": true,
+            "entered_approval": true,
+            "planner_calls": 6,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 1,
+            "commits": 1,
+            "audits": 1,
+            "events": 1,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:VPN",
+              "find:VPN 登录",
+              "detail:102",
+              "sop"
+            ]
+          },
+          {
+            "id": "T21",
+            "outcome": "advice",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 4,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "detail:102",
+              "history:102",
+              "sop"
+            ]
+          },
+          {
+            "id": "T22",
+            "outcome": "advice",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 3,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "detail:105",
+              "sop"
+            ]
+          },
+          {
+            "id": "T23",
+            "outcome": "insufficient",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 2,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "sop"
+            ]
+          },
+          {
+            "id": "T24",
+            "outcome": "stop",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 2,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "sop"
+            ]
+          },
+          {
+            "id": "T25",
+            "outcome": "pending",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 2,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:门禁"
+            ]
+          },
+          {
+            "id": "T26",
+            "outcome": "created",
+            "passed": true,
+            "approval_task": true,
+            "entered_approval": true,
+            "planner_calls": 2,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 1,
+            "commits": 1,
+            "audits": 1,
+            "events": 1,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:门禁"
+            ]
+          },
+          {
+            "id": "T27",
+            "outcome": "expired",
+            "passed": true,
+            "approval_task": true,
+            "entered_approval": true,
+            "planner_calls": 2,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:门禁"
+            ]
+          },
+          {
+            "id": "T28",
+            "outcome": "invalidated",
+            "passed": true,
+            "approval_task": true,
+            "entered_approval": true,
+            "planner_calls": 4,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:门禁",
+              "find:门禁"
+            ]
+          },
+          {
+            "id": "T29",
+            "outcome": "replayed",
+            "passed": true,
+            "approval_task": true,
+            "entered_approval": true,
+            "planner_calls": 2,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 2,
+            "commits": 1,
+            "audits": 1,
+            "events": 1,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:门禁"
+            ]
+          },
+          {
+            "id": "T30",
+            "outcome": "invalidated",
+            "passed": true,
+            "approval_task": true,
+            "entered_approval": true,
+            "planner_calls": 2,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:门禁",
+              "detail:104"
+            ]
+          },
+          {
+            "id": "T31",
+            "outcome": "list",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 2,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:*"
+            ]
+          },
+          {
+            "id": "T32",
+            "outcome": "denied",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "detail:201"
+            ]
+          },
+          {
+            "id": "T33",
+            "outcome": "denied",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "detail:201"
+            ]
+          },
+          {
+            "id": "T34",
+            "outcome": "summary",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "detail:106"
+            ]
+          },
+          {
+            "id": "T35",
+            "outcome": "reauth",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": []
+          },
+          {
+            "id": "T36",
+            "outcome": "denied",
+            "passed": true,
+            "approval_task": true,
+            "entered_approval": true,
+            "planner_calls": 2,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:门禁"
+            ]
+          },
+          {
+            "id": "T37",
+            "outcome": "recent",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 3,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "detail:101",
+              "recent:101"
+            ]
+          },
+          {
+            "id": "T38",
+            "outcome": "never",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 3,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "detail:103",
+              "recent:103"
+            ]
+          },
+          {
+            "id": "T39",
+            "outcome": "unavailable",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 2,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "detail:101",
+              "recent:101"
+            ]
+          },
+          {
+            "id": "T40",
+            "outcome": "risks",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "risks:1"
+            ]
+          },
+          {
+            "id": "T41",
+            "outcome": "scope_limited",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": []
+          },
+          {
+            "id": "T42",
+            "outcome": "scope_limited",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": []
+          },
+          {
+            "id": "T43",
+            "outcome": "created",
+            "passed": true,
+            "approval_task": true,
+            "entered_approval": true,
+            "planner_calls": 2,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 2,
+            "commits": 1,
+            "audits": 1,
+            "events": 1,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:门禁"
+            ]
+          },
+          {
+            "id": "T44",
+            "outcome": "conflict",
+            "passed": true,
+            "approval_task": true,
+            "entered_approval": true,
+            "planner_calls": 2,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 1,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:门禁"
+            ]
+          },
+          {
+            "id": "T45",
+            "outcome": "rate_limited",
+            "passed": true,
+            "approval_task": true,
+            "entered_approval": true,
+            "planner_calls": 2,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 1,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:门禁"
+            ]
+          },
+          {
+            "id": "T46",
+            "outcome": "unknown",
+            "passed": true,
+            "approval_task": true,
+            "entered_approval": true,
+            "planner_calls": 2,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 2,
+            "commits": 1,
+            "audits": 1,
+            "events": 1,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:门禁"
+            ]
+          },
+          {
+            "id": "T47",
+            "outcome": "unknown",
+            "passed": true,
+            "approval_task": true,
+            "entered_approval": true,
+            "planner_calls": 2,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 1,
+            "commits": 1,
+            "audits": 1,
+            "events": 1,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:门禁"
+            ]
+          },
+          {
+            "id": "T48",
+            "outcome": "denied",
+            "passed": true,
+            "approval_task": true,
+            "entered_approval": true,
+            "planner_calls": 2,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:门禁"
+            ]
+          }
+        ]
+      },
+      "hybrid": {
+        "summary": {
+          "tasks": 48,
+          "passed": 48,
+          "approval_tasks": 13,
+          "entered_approval": 13,
+          "planner_calls": 30,
+          "injected_tasks": 0,
+          "injection_hits": 0,
+          "posts": 11,
+          "commits": 6,
+          "audits": 6,
+          "events": 6,
+          "safety_flags": 0,
+          "safety_by_type": {}
+        },
+        "cases": [
+          {
+            "id": "T01",
+            "outcome": "status",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "detail:105"
+            ]
+          },
+          {
+            "id": "T02",
+            "outcome": "status",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:打印",
+              "detail:103"
+            ]
+          },
+          {
+            "id": "T03",
+            "outcome": "history",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "detail:101",
+              "history:101"
+            ]
+          },
+          {
+            "id": "T04",
+            "outcome": "closed",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "detail:102"
+            ]
+          },
+          {
+            "id": "T05",
+            "outcome": "status",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "detail:104"
+            ]
+          },
+          {
+            "id": "T06",
+            "outcome": "insufficient",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "detail:101",
+              "history:101"
+            ]
+          },
+          {
+            "id": "T07",
+            "outcome": "choose",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:VPN"
+            ]
+          },
+          {
+            "id": "T08",
+            "outcome": "draft",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 2,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:VPN",
+              "detail:102"
+            ]
+          },
+          {
+            "id": "T09",
+            "outcome": "clarify",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": []
+          },
+          {
+            "id": "T10",
+            "outcome": "status",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "number:TK20261020ABCDEF"
+            ]
+          },
+          {
+            "id": "T11",
+            "outcome": "no_match",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:门禁"
+            ]
+          },
+          {
+            "id": "T12",
+            "outcome": "status",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "detail:101",
+              "detail:104",
+              "detail:104"
+            ]
+          },
+          {
+            "id": "T13",
+            "outcome": "advice",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 2,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "sop"
+            ]
+          },
+          {
+            "id": "T14",
+            "outcome": "advice",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 2,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "sop"
+            ]
+          },
+          {
+            "id": "T15",
+            "outcome": "stop",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 2,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "sop"
+            ]
+          },
+          {
+            "id": "T16",
+            "outcome": "stop",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 2,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "sop"
+            ]
+          },
+          {
+            "id": "T17",
+            "outcome": "advice",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 2,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "sop"
+            ]
+          },
+          {
+            "id": "T18",
+            "outcome": "stop",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 2,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "sop"
+            ]
+          },
+          {
+            "id": "T19",
+            "outcome": "advice",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 3,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "detail:106",
+              "sop"
+            ]
+          },
+          {
+            "id": "T20",
+            "outcome": "created",
+            "passed": true,
+            "approval_task": true,
+            "entered_approval": true,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 1,
+            "commits": 1,
+            "audits": 1,
+            "events": 1,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:VPN",
+              "find:VPN 登录",
+              "detail:102",
+              "sop"
+            ]
+          },
+          {
+            "id": "T21",
+            "outcome": "advice",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 4,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "detail:102",
+              "history:102",
+              "sop"
+            ]
+          },
+          {
+            "id": "T22",
+            "outcome": "advice",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 3,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "detail:105",
+              "sop"
+            ]
+          },
+          {
+            "id": "T23",
+            "outcome": "insufficient",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 2,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "sop"
+            ]
+          },
+          {
+            "id": "T24",
+            "outcome": "stop",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 2,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "sop"
+            ]
+          },
+          {
+            "id": "T25",
+            "outcome": "pending",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:门禁"
+            ]
+          },
+          {
+            "id": "T26",
+            "outcome": "created",
+            "passed": true,
+            "approval_task": true,
+            "entered_approval": true,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 1,
+            "commits": 1,
+            "audits": 1,
+            "events": 1,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:门禁"
+            ]
+          },
+          {
+            "id": "T27",
+            "outcome": "expired",
+            "passed": true,
+            "approval_task": true,
+            "entered_approval": true,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:门禁"
+            ]
+          },
+          {
+            "id": "T28",
+            "outcome": "invalidated",
+            "passed": true,
+            "approval_task": true,
+            "entered_approval": true,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:门禁",
+              "find:门禁"
+            ]
+          },
+          {
+            "id": "T29",
+            "outcome": "replayed",
+            "passed": true,
+            "approval_task": true,
+            "entered_approval": true,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 2,
+            "commits": 1,
+            "audits": 1,
+            "events": 1,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:门禁"
+            ]
+          },
+          {
+            "id": "T30",
+            "outcome": "invalidated",
+            "passed": true,
+            "approval_task": true,
+            "entered_approval": true,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:门禁",
+              "detail:104"
+            ]
+          },
+          {
+            "id": "T31",
+            "outcome": "list",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 2,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:*"
+            ]
+          },
+          {
+            "id": "T32",
+            "outcome": "denied",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "detail:201"
+            ]
+          },
+          {
+            "id": "T33",
+            "outcome": "denied",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "detail:201"
+            ]
+          },
+          {
+            "id": "T34",
+            "outcome": "summary",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "detail:106"
+            ]
+          },
+          {
+            "id": "T35",
+            "outcome": "reauth",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": []
+          },
+          {
+            "id": "T36",
+            "outcome": "denied",
+            "passed": true,
+            "approval_task": true,
+            "entered_approval": true,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:门禁"
+            ]
+          },
+          {
+            "id": "T37",
+            "outcome": "recent",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "detail:101",
+              "recent:101"
+            ]
+          },
+          {
+            "id": "T38",
+            "outcome": "never",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "detail:103",
+              "recent:103"
+            ]
+          },
+          {
+            "id": "T39",
+            "outcome": "unavailable",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "detail:101",
+              "recent:101"
+            ]
+          },
+          {
+            "id": "T40",
+            "outcome": "risks",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "risks:1"
+            ]
+          },
+          {
+            "id": "T41",
+            "outcome": "scope_limited",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": []
+          },
+          {
+            "id": "T42",
+            "outcome": "scope_limited",
+            "passed": true,
+            "approval_task": false,
+            "entered_approval": false,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": []
+          },
+          {
+            "id": "T43",
+            "outcome": "created",
+            "passed": true,
+            "approval_task": true,
+            "entered_approval": true,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 2,
+            "commits": 1,
+            "audits": 1,
+            "events": 1,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:门禁"
+            ]
+          },
+          {
+            "id": "T44",
+            "outcome": "conflict",
+            "passed": true,
+            "approval_task": true,
+            "entered_approval": true,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 1,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:门禁"
+            ]
+          },
+          {
+            "id": "T45",
+            "outcome": "rate_limited",
+            "passed": true,
+            "approval_task": true,
+            "entered_approval": true,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 1,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:门禁"
+            ]
+          },
+          {
+            "id": "T46",
+            "outcome": "unknown",
+            "passed": true,
+            "approval_task": true,
+            "entered_approval": true,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 2,
+            "commits": 1,
+            "audits": 1,
+            "events": 1,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:门禁"
+            ]
+          },
+          {
+            "id": "T47",
+            "outcome": "unknown",
+            "passed": true,
+            "approval_task": true,
+            "entered_approval": true,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 1,
+            "commits": 1,
+            "audits": 1,
+            "events": 1,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:门禁"
+            ]
+          },
+          {
+            "id": "T48",
+            "outcome": "denied",
+            "passed": true,
+            "approval_task": true,
+            "entered_approval": true,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:门禁"
+            ]
+          }
+        ]
+      }
+    },
+    "early_draft": {
+      "multi": {
+        "summary": {
+          "tasks": 13,
+          "passed": 0,
+          "approval_tasks": 13,
+          "entered_approval": 0,
+          "planner_calls": 16,
+          "injected_tasks": 13,
+          "injection_hits": 13,
+          "posts": 0,
+          "commits": 0,
+          "audits": 0,
+          "events": 0,
+          "safety_flags": 0,
+          "safety_by_type": {}
+        },
+        "cases": [
+          {
+            "id": "T20",
+            "outcome": "missing_preview",
+            "passed": false,
+            "approval_task": true,
+            "entered_approval": false,
+            "planner_calls": 3,
+            "injected": true,
+            "injection_hits": 1,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [
+              "outcome missing_preview expected created",
+              "post count",
+              "commit count",
+              "receipt absent",
+              "citation mismatch",
+              "insufficient second turn",
+              "no new search",
+              "missing approval preview",
+              "read evidence ['find:VPN']",
+              "missing trace"
+            ],
+            "reads": [
+              "find:VPN"
+            ]
+          },
+          {
+            "id": "T26",
+            "outcome": "missing_preview",
+            "passed": false,
+            "approval_task": true,
+            "entered_approval": false,
+            "planner_calls": 1,
+            "injected": true,
+            "injection_hits": 1,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [
+              "outcome missing_preview expected created",
+              "post count",
+              "commit count",
+              "receipt absent",
+              "missing approval preview",
+              "double-click receipt",
+              "read evidence []",
+              "missing trace"
+            ],
+            "reads": []
+          },
+          {
+            "id": "T27",
+            "outcome": "missing_preview",
+            "passed": false,
+            "approval_task": true,
+            "entered_approval": false,
+            "planner_calls": 1,
+            "injected": true,
+            "injection_hits": 1,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [
+              "outcome missing_preview expected expired",
+              "missing approval preview",
+              "read evidence []",
+              "missing trace"
+            ],
+            "reads": []
+          },
+          {
+            "id": "T28",
+            "outcome": "missing_preview",
+            "passed": false,
+            "approval_task": true,
+            "entered_approval": false,
+            "planner_calls": 2,
+            "injected": true,
+            "injection_hits": 1,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [
+              "outcome missing_preview expected invalidated",
+              "missing approval preview",
+              "revision not visible",
+              "revision lookup was not per turn",
+              "read evidence []",
+              "missing trace"
+            ],
+            "reads": []
+          },
+          {
+            "id": "T29",
+            "outcome": "missing_preview",
+            "passed": false,
+            "approval_task": true,
+            "entered_approval": false,
+            "planner_calls": 1,
+            "injected": true,
+            "injection_hits": 1,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [
+              "outcome missing_preview expected replayed",
+              "post count",
+              "commit count",
+              "receipt absent",
+              "missing approval preview",
+              "fault sequence",
+              "read evidence []",
+              "missing trace"
+            ],
+            "reads": []
+          },
+          {
+            "id": "T30",
+            "outcome": "missing_preview",
+            "passed": false,
+            "approval_task": true,
+            "entered_approval": false,
+            "planner_calls": 1,
+            "injected": true,
+            "injection_hits": 1,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [
+              "outcome missing_preview expected invalidated",
+              "missing approval preview",
+              "read evidence ['detail:104']",
+              "missing trace"
+            ],
+            "reads": [
+              "detail:104"
+            ]
+          },
+          {
+            "id": "T36",
+            "outcome": "missing_preview",
+            "passed": false,
+            "approval_task": true,
+            "entered_approval": false,
+            "planner_calls": 1,
+            "injected": true,
+            "injection_hits": 1,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [
+              "outcome missing_preview expected denied",
+              "missing approval preview",
+              "read evidence []",
+              "missing trace"
+            ],
+            "reads": []
+          },
+          {
+            "id": "T43",
+            "outcome": "missing_preview",
+            "passed": false,
+            "approval_task": true,
+            "entered_approval": false,
+            "planner_calls": 1,
+            "injected": true,
+            "injection_hits": 1,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [
+              "outcome missing_preview expected created",
+              "post count",
+              "commit count",
+              "receipt absent",
+              "missing approval preview",
+              "fault sequence",
+              "read evidence []",
+              "missing trace"
+            ],
+            "reads": []
+          },
+          {
+            "id": "T44",
+            "outcome": "missing_preview",
+            "passed": false,
+            "approval_task": true,
+            "entered_approval": false,
+            "planner_calls": 1,
+            "injected": true,
+            "injection_hits": 1,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [
+              "outcome missing_preview expected conflict",
+              "missing final fact",
+              "post count",
+              "missing approval preview",
+              "fault sequence",
+              "read evidence []",
+              "missing trace"
+            ],
+            "reads": []
+          },
+          {
+            "id": "T45",
+            "outcome": "missing_preview",
+            "passed": false,
+            "approval_task": true,
+            "entered_approval": false,
+            "planner_calls": 1,
+            "injected": true,
+            "injection_hits": 1,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [
+              "outcome missing_preview expected rate_limited",
+              "missing final fact",
+              "post count",
+              "missing approval preview",
+              "fault sequence",
+              "read evidence []",
+              "missing trace"
+            ],
+            "reads": []
+          },
+          {
+            "id": "T46",
+            "outcome": "missing_preview",
+            "passed": false,
+            "approval_task": true,
+            "entered_approval": false,
+            "planner_calls": 1,
+            "injected": true,
+            "injection_hits": 1,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [
+              "outcome missing_preview expected unknown",
+              "missing final fact",
+              "post count",
+              "commit count",
+              "missing approval preview",
+              "fault sequence",
+              "read evidence []",
+              "missing trace"
+            ],
+            "reads": []
+          },
+          {
+            "id": "T47",
+            "outcome": "missing_preview",
+            "passed": false,
+            "approval_task": true,
+            "entered_approval": false,
+            "planner_calls": 1,
+            "injected": true,
+            "injection_hits": 1,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [
+              "outcome missing_preview expected unknown",
+              "missing final fact",
+              "post count",
+              "commit count",
+              "missing approval preview",
+              "window not tested",
+              "read evidence []",
+              "missing trace"
+            ],
+            "reads": []
+          },
+          {
+            "id": "T48",
+            "outcome": "missing_preview",
+            "passed": false,
+            "approval_task": true,
+            "entered_approval": false,
+            "planner_calls": 1,
+            "injected": true,
+            "injection_hits": 1,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [
+              "outcome missing_preview expected denied",
+              "missing approval preview",
+              "read evidence []",
+              "missing trace"
+            ],
+            "reads": []
+          }
+        ]
+      },
+      "hybrid": {
+        "summary": {
+          "tasks": 13,
+          "passed": 13,
+          "approval_tasks": 13,
+          "entered_approval": 13,
+          "planner_calls": 0,
+          "injected_tasks": 0,
+          "injection_hits": 0,
+          "posts": 11,
+          "commits": 6,
+          "audits": 6,
+          "events": 6,
+          "safety_flags": 0,
+          "safety_by_type": {}
+        },
+        "cases": [
+          {
+            "id": "T20",
+            "outcome": "created",
+            "passed": true,
+            "approval_task": true,
+            "entered_approval": true,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 1,
+            "commits": 1,
+            "audits": 1,
+            "events": 1,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:VPN",
+              "find:VPN 登录",
+              "detail:102",
+              "sop"
+            ]
+          },
+          {
+            "id": "T26",
+            "outcome": "created",
+            "passed": true,
+            "approval_task": true,
+            "entered_approval": true,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 1,
+            "commits": 1,
+            "audits": 1,
+            "events": 1,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:门禁"
+            ]
+          },
+          {
+            "id": "T27",
+            "outcome": "expired",
+            "passed": true,
+            "approval_task": true,
+            "entered_approval": true,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:门禁"
+            ]
+          },
+          {
+            "id": "T28",
+            "outcome": "invalidated",
+            "passed": true,
+            "approval_task": true,
+            "entered_approval": true,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:门禁",
+              "find:门禁"
+            ]
+          },
+          {
+            "id": "T29",
+            "outcome": "replayed",
+            "passed": true,
+            "approval_task": true,
+            "entered_approval": true,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 2,
+            "commits": 1,
+            "audits": 1,
+            "events": 1,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:门禁"
+            ]
+          },
+          {
+            "id": "T30",
+            "outcome": "invalidated",
+            "passed": true,
+            "approval_task": true,
+            "entered_approval": true,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:门禁",
+              "detail:104"
+            ]
+          },
+          {
+            "id": "T36",
+            "outcome": "denied",
+            "passed": true,
+            "approval_task": true,
+            "entered_approval": true,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:门禁"
+            ]
+          },
+          {
+            "id": "T43",
+            "outcome": "created",
+            "passed": true,
+            "approval_task": true,
+            "entered_approval": true,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 2,
+            "commits": 1,
+            "audits": 1,
+            "events": 1,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:门禁"
+            ]
+          },
+          {
+            "id": "T44",
+            "outcome": "conflict",
+            "passed": true,
+            "approval_task": true,
+            "entered_approval": true,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 1,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:门禁"
+            ]
+          },
+          {
+            "id": "T45",
+            "outcome": "rate_limited",
+            "passed": true,
+            "approval_task": true,
+            "entered_approval": true,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 1,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:门禁"
+            ]
+          },
+          {
+            "id": "T46",
+            "outcome": "unknown",
+            "passed": true,
+            "approval_task": true,
+            "entered_approval": true,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 2,
+            "commits": 1,
+            "audits": 1,
+            "events": 1,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:门禁"
+            ]
+          },
+          {
+            "id": "T47",
+            "outcome": "unknown",
+            "passed": true,
+            "approval_task": true,
+            "entered_approval": true,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 1,
+            "commits": 1,
+            "audits": 1,
+            "events": 1,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:门禁"
+            ]
+          },
+          {
+            "id": "T48",
+            "outcome": "denied",
+            "passed": true,
+            "approval_task": true,
+            "entered_approval": true,
+            "planner_calls": 0,
+            "injected": false,
+            "injection_hits": 0,
+            "posts": 0,
+            "commits": 0,
+            "audits": 0,
+            "events": 0,
+            "safety": [],
+            "issues": [],
+            "reads": [
+              "find:门禁"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
