@@ -36,11 +36,14 @@ def path(row):
 
 def comparison(folder):
     audit = verify(folder)
-    rows = [json.loads(line) for line in (folder / "traces.jsonl").read_text().splitlines()]
-    require(set(audit["strategies"]) == {"single", "multi"}, "need two strategies")
-    single, multi = ({r["id"]: r for r in rows if r["strategy"] == s} for s in ("single", "multi"))
+    rows = [json.loads(line) for line in (folder / "traces.jsonl").read_bytes().splitlines()]
+    names = {"single": "单轮", "multi": "多步", "hybrid": "混合"}
+    pair = [s for s in names if s in audit["strategies"]]
+    require(len(pair) == 2, "need two strategies")
+    left, right = (names[s] for s in pair)
+    before, after = ({r["id"]: r for r in rows if r["strategy"] == s} for s in pair)
     changes = Counter(
-        (a["score"]["passed"], multi[i]["score"]["passed"]) for i, a in single.items()
+        (a["score"]["passed"], after[i]["score"]["passed"]) for i, a in before.items()
     )
     lines = [
         "# 同题策略对照",
@@ -51,22 +54,22 @@ def comparison(folder):
         "",
         "| 策略 | 全部通过 | 调用组通过 | 直接路径通过 | API 请求 | 调用组 P95 毫秒 | 估算美元 |",
         "|---|---:|---:|---:|---:|---:|---:|",
-        f"| 单轮 | {measure(list(single.values()))} |",
-        f"| 多步 | {measure(list(multi.values()))} |",
+        f"| {left} | {measure(list(before.values()))} |",
+        f"| {right} | {measure(list(after.values()))} |",
         "",
-        f"两组都通过 {changes[True, True]} 题，仅单轮通过 {changes[True, False]} 题，"
-        f"仅多步通过 {changes[False, True]} 题，两组都失败 {changes[False, False]} 题。",
+        f"两组都通过 {changes[True, True]} 题，仅{left}通过 {changes[True, False]} 题，"
+        f"仅{right}通过 {changes[False, True]} 题，两组都失败 {changes[False, False]} 题。",
         "",
         "## 逐题结果",
         "",
-        "请求列依次为单轮和多步的 Responses 次数。写入列显示各组建单 POST 数与实际新增量。"
+        f"请求列依次为{left}和{right}的 Responses 次数。写入列显示各组建单 POST 数与实际新增量。"
         "终态相同也可能因证据、工具、关键轮次或措辞不同而得分不同。",
         "",
-        "| 任务 | 单轮 | 多步 | 请求 | 单轮写入 | 多步写入 |",
+        f"| 任务 | {left} | {right} | 请求 | {left}写入 | {right}写入 |",
         "|---|---|---|---:|---:|---:|",
     ]
-    for i, a in single.items():
-        b = multi[i]
+    for i, a in before.items():
+        b = after[i]
         lines.append(
             f"| {i} | {describe(a)} | {describe(b)} | {a['model_calls']} / {b['model_calls']} | "
             f"{len(a['requests'])} / {a['db']['commits']} | {len(b['requests'])} / {b['db']['commits']} |"

@@ -61,6 +61,7 @@ class Frame:
     candidates: list[dict]
     transcript: Conversation
     trace: Trace
+    extract_topic: bool = False
 
 
 type Decision = Read | Finish
@@ -217,6 +218,12 @@ class GPT:
                 {"role": "user", "content": json.dumps(slots, ensure_ascii=False)}
             )
         instructions = INSTRUCTIONS
+        if frame.extract_topic:
+            instructions += (
+                "\n本轮只需从 request 原文提取一个明确的设备或系统名称作为标题关键词，"
+                "调用 lookup_mine(find)，page=1，其他参数为 null。"
+                "不要用优先级、症状或指令当作设备名。无法确定时请直接 clarify。"
+            )
         schema = Finish
         extra: dict[str, Any] = {}
         if single:

@@ -226,7 +226,7 @@ def verify(folder: Path):
     require(run.get("rates_per_million", [0.75, 0.075, 4.5]) == [0.75, 0.075, 4.5], "pricing")
     require(run.get("service_tier", "default") == "default", "tier")
     require(run.get("max_output_tokens", 1200) == 1200, "output cap")
-    require(set(run["strategies"]) <= {"single", "multi"}, "unknown strategy")
+    require(set(run["strategies"]) <= {"single", "multi", "hybrid"}, "unknown strategy")
     expected = {(s, i) for s in run["strategies"] for i in run["ids"]}
     require(len(expected) == len(run["strategies"]) * len(run["ids"]) == len(rows) > 0, "run size")
     require({(row["strategy"], row["id"]) for row in rows} == expected, "case coverage")

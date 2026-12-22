@@ -70,7 +70,7 @@ def report(path: Path, rates=None):
         "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for split in ("dev", "test", "transfer"):
-        for strategy in ("single", "multi"):
+        for strategy in metadata["strategies"]:
             batch = [r for r in rows if r["split"] == split and r["strategy"] == strategy]
             if not batch:
                 continue
@@ -118,7 +118,7 @@ def report(path: Path, rates=None):
             "## 解释",
             "",
             "耗时为每任务各请求实际耗时之和，包含模型或离线策略、HTTP、检查点、退避和确认接口。排除数据准备、应用启动、用户等待和数据库断言。按最近秩分位数计算。"
-            "单轮每条用户消息批选一次工具，多步可观察结果后再次决策。两组使用相同权限、渲染、工具与确认保护。"
+            "单轮一次批选工具，多步按观察结果再决策，混合策略由程序补齐必要读取。各策略共用权限和确认保护。"
             "固定查询走同一路径。任务需通过逐轮行为、证据、工具参数、写入和安全断言。文字检查只覆盖标注的关键条件，仍需阅读原始回答。",
             "",
             "本次采用离线规则策略，规划次数仅计本地求值，GPT 请求、计费 token 和模型 API 费用均为 0。不能据此预测 GPT 成本、延迟或正确率。"

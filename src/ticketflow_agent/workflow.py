@@ -23,6 +23,7 @@ from .config import Settings
 from .contracts import Draft, History, Lookup, Overdue, Read, SearchSop, tool_name
 from .creation import assess, deliver, preview, result, revise
 from .dialog import Facts, Finish, Intent, Memory, parse, plan, topic_of
+from .hybrid import bind_topic, clarify_request, next_required
 from .planner import GPT, Conversation, Decision, Frame, Offline, Planner
 from .privacy import scrub
 from .retrieval import Knowledge, codes
@@ -94,6 +95,7 @@ class Turn:
     finish: Finish | None = None
     error: Failure | None = None
     response: Reply | None = None
+    clarification: str | None = None
 
     @property
     def trace(self):
@@ -105,10 +107,37 @@ class Turn:
 
     async def decide(self, state: Memory):
         i = self.intent
+        hybrid = self.settings.strategy == "hybrid"
+        if hybrid and i.create:
+            self.clarification = clarify_request(i)
+            if self.clarification:
+                # A question about a known ticket may still have a useful factual
+                # answer, but must never navigate to a draft or a broad search.
+                if i.target and not (i.ambiguous or i.invalid) and not self.edited:
+                    if not self.facts.detail:
+                        self.trace.routing.append("check_existing")
+                        return Lookup(mode="detail", ticket_id=i.target)
+                    if self.facts.detail["status"] != "CLOSED":
+                        self.clarification = None
+                self.trace.routing.append("clarify_intent")
+                return Finish(action="clarify")
         if i.direct:
+            self.trace.routing.append("direct")
             options = plan(i, self.facts)
             return options[0] if options else Finish(action="answer")
-        frame = Frame(i, self.facts, state.get("candidates", []), self.transcript, self.trace)
+        if hybrid:
+            required = next_required(i, self.facts)
+            if required is not None:
+                self.trace.routing.append("required")
+                return required
+        frame = Frame(
+            i,
+            self.facts,
+            state.get("candidates", []),
+            self.transcript,
+            self.trace,
+            extract_topic=hybrid and i.create,
+        )
         async with asyncio.timeout(self.settings.model_timeout):
             if self.settings.strategy == "single":
                 if not self.queue:
@@ -116,7 +145,15 @@ class Turn:
                         return Finish(action="answer")
                     self.queue.extend(await self.planner.batch(frame))
                 return self.queue.popleft() if self.queue else Finish(action="answer")
-            return await self.planner.decide(frame)
+            self.trace.routing.append("planner")
+            action = await self.planner.decide(frame)
+            if hybrid and i.create:
+                # Only unresolved subjects reach the planner on this route.
+                if not bind_topic(i, action):
+                    self.clarification = "请明确故障对象，或用“关键词：设备名称”指定查重范围。"
+                    return Finish(action="clarify")
+                self.trace.routing.append("extract_topic")
+            return action
 
     async def read(self, call: Read):
         f = self.facts
@@ -225,7 +262,10 @@ async def read(state: Memory, runtime: Runtime[Turn]):
 def reply(state: Memory, runtime: Runtime[Turn]):
     t = runtime.context
     t.trace.nodes.append("reply")
-    t.response = render(t.intent, t.facts, t.finish, t.error)
+    if t.clarification and not t.error:
+        t.response = say("clarify", t.clarification)
+    else:
+        t.response = render(t.intent, t.facts, t.finish, t.error)
     return remember(t.intent, t.facts, t.response, state)
 
 
@@ -237,6 +277,12 @@ def prepare(state: Memory, runtime: Runtime[Turn]):
     t.response = assess(t.intent, t.facts, t.finish, t.client.actor.may_create, t.edited)
     memory = remember(t.intent, t.facts, t.response, state)
     if t.response.outcome == "pending":
+        if "extract_topic" in t.trace.routing:
+            t.response = t.response.model_copy(
+                update={
+                    "answer": f"本次按标题关键词「{t.intent.keyword}」查重。" + t.response.answer
+                }
+            )
         try:
             t.entry = t.ledger.prepare(
                 t.thread, t.client.actor.id, state["seq"], Draft.model_validate(t.response.draft)

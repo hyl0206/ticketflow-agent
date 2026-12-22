@@ -24,6 +24,7 @@ class Trace:
     tools: list[dict] = field(default_factory=list)
     evidence: list[str] = field(default_factory=list)
     nodes: list[str] = field(default_factory=list)
+    routing: list[str] = field(default_factory=list)
     model_calls: int = 0
     input_tokens: int = 0
     output_tokens: int = 0

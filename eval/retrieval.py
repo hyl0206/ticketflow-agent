@@ -60,6 +60,8 @@ def evaluate(path: Path):
     kb = Knowledge(vector_path=path)
     output = {
         "corpus_sha256": kb.version,
+        "policy_sha256": kb.policy_sha256,
+        "policy_version": kb.policy_version,
         "vectors_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
         "provider": "Explosion fastText zh 300d mean / local",
         "groups": {},

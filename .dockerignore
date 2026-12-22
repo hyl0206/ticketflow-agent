@@ -6,5 +6,6 @@
 !src/ticketflow_agent/*.py
 !src/ticketflow_agent/kb/
 !src/ticketflow_agent/kb/sop-seed.md
+!src/ticketflow_agent/kb/sop-seed.policy.toml
 **/__pycache__/
 **/*.pyc

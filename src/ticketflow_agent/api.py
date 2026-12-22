@@ -173,7 +173,7 @@ def demo_app(java=None):
     return create_app(
         Settings(
             model_mode="mock",
-            strategy="multi",
+            strategy="hybrid",
             audit_enabled=False,
             allow_paid_api=False,
             search_method="bm25",

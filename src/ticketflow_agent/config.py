@@ -26,7 +26,7 @@ class Settings(BaseSettings):
     turn_timeout: float = Field(default=40, gt=0, le=180)
     allow_paid_api: bool = False
     openai_max_requests: int = Field(default=0, ge=0, le=10000)
-    strategy: Literal["multi", "single"] = "multi"
+    strategy: Literal["multi", "single", "hybrid"] = "multi"
 
     @field_validator("java_base_url")
     @classmethod

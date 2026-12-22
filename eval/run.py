@@ -13,7 +13,7 @@ from pathlib import Path
 
 from ticketflow_agent.config import Settings
 from ticketflow_agent.planner import GPT, PROMPT_VERSION
-from ticketflow_agent.retrieval import CORPUS
+from ticketflow_agent.retrieval import Knowledge
 
 from .data import CASES, Fixture, dataset, dump_json, file_hash
 from .meter import MODEL, RATES, Budget, MeteredClient
@@ -52,13 +52,15 @@ async def run(args):
         raise SystemExit("No cases")
     if bool(args.java) != bool(args.private):
         raise SystemExit("--java and --private must refer to an isolated D20 lab")
-    strategies = ["single", "multi"] if args.strategy == "both" else [args.strategy]
+    pairs = {"both": ["single", "multi"], "compare-hybrid": ["multi", "hybrid"]}
+    strategies = pairs.get(args.strategy, [args.strategy])
     path = args.out
     path.mkdir(parents=True, exist_ok=True)
     output = path / "traces.jsonl"
     if output.exists() or (path / "run.json").exists():
         raise SystemExit("Choose a new evidence directory")
     backend = "D20 isolated Compose + test proxy" if args.java else Fixture.label
+    kb = Knowledge()
     metadata = {
         "backend": backend,
         "revision": revision(),
@@ -66,6 +68,7 @@ async def run(args):
         "time": datetime.now(UTC).isoformat(),
         "model": "mock" if args.model == "mock" else settings.openai_model,
         "prompt": PROMPT_VERSION,
+        "hybrid_prompt": "subject-v1" if "hybrid" in strategies else None,
         "python": platform.python_version(),
         "packages": {
             x: importlib.metadata.version(x)
@@ -78,7 +81,9 @@ async def run(args):
                 "openai",
             )
         },
-        "corpus_sha256": file_hash(CORPUS),
+        "corpus_sha256": kb.version,
+        "policy_sha256": kb.policy_sha256,
+        "policy_version": kb.policy_version,
         "cases_sha256": file_hash(args.cases),
         "strategies": strategies,
         "split": args.split,
@@ -157,7 +162,11 @@ def main():
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--cases", type=Path, default=CASES)
     p.add_argument("--split", choices=("dev", "test", "transfer", "all"), default="all")
-    p.add_argument("--strategy", choices=("single", "multi", "both"), default="both")
+    p.add_argument(
+        "--strategy",
+        choices=("single", "multi", "hybrid", "both", "compare-hybrid"),
+        default="both",
+    )
     p.add_argument("--only", help="Comma-separated case IDs")
     p.add_argument("--model", choices=("mock", "openai"), default="mock")
     p.add_argument("--confirm-paid", action="store_true")
