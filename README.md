@@ -1,34 +1,20 @@
 # TicketFlow Copilot
 
-企业 IT 报障与工单跟进 Agent。员工可以用自然语言查进度、找旧单、检索排障手册。身份和工单状态来自 [TicketFlow Java 后端](https://github.com/hyl0206/ticketflow/tree/470595cfdb2d6fcd0559f2a9c8a040e3cfb59c30)。新建工单必须由员工核对草稿并独立确认。
+面向企业员工的 IT 报障助手。员工用自然语言查进度、找旧单、检索排障手册，核对草稿后再决定是否提交。[TicketFlow Java 服务](https://github.com/hyl0206/ticketflow)负责身份、工单状态与创建事务，Agent 负责多轮对话、工具调用和审批流程。
 
 **Python 3.12 · FastAPI · LangGraph · OpenAI Responses API · SQLite · HTTPX**
 
-**混合策略已加入本地演示。** 明确报修由工作流核对旧单并查重，跨来源查询保留动态规划。48 个合成回归任务在两种离线策略下均通过，本地规划器调用从 87 次减至 30 次。[设计与复测](docs/HYBRID.md) · [逐题证据](docs/evidence/hybrid/check.json) · [测试报告](docs/evidence/hybrid/python.json)
+[快速运行](#快速运行) · [工作流与源码](#工作流与源码) · [策略对照](#策略对照) · [写入与恢复](#写入与恢复) · [测试与复现](#测试与复现)
 
-[快速运行](#快速运行) · [架构](docs/ARCHITECTURE.md) · [真实 GPT 评测](docs/GPT.md) · [本地基线](docs/EVALUATION.md) · [联调](docs/RUNBOOK.md) · [已知限制](docs/REVIEW.md)
+> 上次那个 VPN 问题又来了，别给我开重复单。
 
-## 重试会多建一张工单吗？
+**报修前**，助手需要区分「登录失败」和「频繁掉线」，再查同类工单是否仍在处理。**提交后**，如果 Java 已经建单，客户端却没收到回执，助手需要取回原工单。
 
-> 上次 VPN 又出问题了，别重复建单。
-
-系统需要处理两种不同的重复。
-
-- **重复报修**。先查本人的旧单，区分「掉线」和「登录失败」，再根据状态决定跟进、提示重开或拟单。
-- **重复提交**。员工双击确认，或者 Java 已提交但回执丢失时，同一份确认只能产生一张工单。
-
-在隔离的 Java D20 环境中，同时发起两次确认，并让测试代理丢弃首次成功响应。两次 POST 返回同一工单 `#3044`，数据库只新增一条工单记录。
-
-<picture>
-  <source media="(max-width: 650px)" srcset="docs/diagrams/replay-small.svg">
-  <img src="docs/diagrams/replay.svg" alt="Java D20 隔离联调。首次 201 丢失，原键重试得到 200，仍为工单 3044。工单、审计、Outbox 和幂等记录各增加一条。">
-</picture>
-
-[原始记录与数据库增量](docs/evidence/final/check_delivery.json) · [Python 条件更新](src/ticketflow_agent/approvals.py#L167-L211) · [Java 事务与重放](https://github.com/hyl0206/ticketflow/blob/470595cfdb2d6fcd0559f2a9c8a040e3cfb59c30/src/main/java/com/ticketflow/creation/CreationTransactions.java#L50-L97)
+[混合策略](#策略对照)把明确报修的查重交给工作流，跨来源查询仍由规划器动态选工具。在离线对照中，多步与混合策略均通过 48/48 个任务，本地规划器调用从 87 次降至 30 次。[独立的 Java 联调](#写入与恢复)验证了丢失回执后两次提交只新增一张工单。
 
 ## 快速运行
 
-安装 [uv](https://docs.astral.sh/uv/getting-started/installation/) 后执行以下命令。首次安装依赖需要网络。演示使用本地规则规划器、合成账号和模拟 Java 服务，无需 API Key、Docker 或数据库。
+安装 [uv](https://docs.astral.sh/uv/getting-started/installation/) 后运行以下命令。首次安装依赖需要网络。演示使用合成账号、本地规则规划器和模拟 Java 服务，无需 API Key、Docker 或外部数据库。Windows PowerShell 下可先执行 `$env:PYTHONUTF8="1"`。
 
 ```bash
 git clone https://github.com/hyl0206/ticketflow-agent.git
@@ -36,14 +22,14 @@ cd ticketflow-agent
 uv run --locked ticketflow-agent demo --lost-response
 ```
 
-演示会查出两张 VPN 旧单。员工选中已关闭的登录故障单，说明已经校时换码。助手引用 [KB-01](src/ticketflow_agent/kb/sop-seed.md)，跳过已尝试的步骤，展示 HIGH 优先级草稿。脚本模拟员工确认和丢响应，最后核对两次请求的键与正文。
+助手先列出两张 VPN 旧单。员工选中登录故障，补充错误码 E101 和已尝试的步骤。助手读取旧单状态，重新查找同类工单，引用 [KB-01](src/ticketflow_agent/kb/sop-seed.md#kb-01-vpn-登录时一次性验证码过期)，再展示 HIGH 优先级草稿。脚本模拟员工确认，丢弃第一次成功回执，然后检查两次请求的键与正文是否相同，并输出核对结果。
 
 ```text
 核对 › 创建请求 2 次，新增工单 1 张。
 ```
 
 <details>
-<summary>手动对话，比较批准与取消</summary>
+<summary>手动尝试改稿、批准和取消</summary>
 
 ```bash
 # 终端一
@@ -53,68 +39,95 @@ uv run --locked ticketflow-agent serve --demo
 uv run --locked ticketflow-agent chat --sid vpn
 ```
 
-依次发送以下两句。
+依次发送以下两条消息。
 
 1. 上次那个 VPN 问题又来了，别给我开重复单。
 2. 登录那张。E101，提示验证码过期。已经校时，换了新验证码还是失败。查下手册，如果原来那张关了，就按 HIGH 报修。
 
-看到草稿后，输入 `/approve` 或 `/cancel`。终端会向独立的确认接口发送决定。聊天消息里写「我确认」没有提交权限。也可在 [Swagger UI](http://127.0.0.1:17860/docs) 查看接口。演示数据随服务关闭清空。
+看到预览后，可以输入「把优先级改为 MEDIUM」。旧预览随即失效。输入 `/approve` 或 `/cancel` 会调用独立的审批接口。普通聊天消息里的「我确认」没有提交权限。可在 [Swagger UI](http://127.0.0.1:17860/docs) 查看接口。关闭演示服务会清空本次数据。
 
 </details>
 
-## 从一次对话到一次写入
+## 工作流与源码
 
-| 环节 | 关键约束 | 实现 |
+模型只能选择 [4 个只读工具](src/ticketflow_agent/contracts.py#L90-L96)。每条消息最多执行 4 次工具调用和 8 次业务 GET，鉴权请求另计。写入只能由独立审批接口触发。
+
+| 场景 | 系统如何决策 | 源码入口 |
 |---|---|---|
-| 身份 | 每次对话和审批都请求 `/api/auth/me`。查询限定本人，详情核对归属。记忆按用户与会话隔离。 | [身份核验](src/ticketflow_agent/client.py) |
-| 规划 | LangGraph 按查询结果继续读、追问或结束。模型可调用 4 个只读工具，每条消息最多 4 次工具调用、8 次业务 GET，鉴权另计。 | [图编排](src/ticketflow_agent/workflow.py) |
-| 引用 | BM25 检索 8 条 SOP，可选中文 fastText 向量回退。检查错误码、适用条件与停止条件，证据不足时拒绝给出操作步骤。 | [检索器](src/ticketflow_agent/retrieval.py) |
-| 确认 | 图在预览处暂停。冻结标题、描述和优先级，5 分钟内有效。确认接口只收决定，改稿后旧预览失效。 | [预览校验](src/ticketflow_agent/creation.py) |
-| 恢复 | SQLite 分开存储对话检查点和执行记录。首次发送后 2 分钟内最多再试一次。仍无法核实则保留 `UNKNOWN`，停止自动发送。 | [中断实验](docs/evidence/final/crash_delivery.json) |
+| “上次那张单呢？” | 按用户和会话隔离候选，多个候选先澄清。每轮重新核验身份、目标与工单归属 | [会话与工具校验](src/ticketflow_agent/workflow.py) · [Java 客户端](src/ticketflow_agent/client.py) |
+| “上次怎么处理的？现在又报 E202。” | 模型可按观察结果继续查历史和手册。日志若只有状态变更，回答会说明缺少维修依据 | [规划器](src/ticketflow_agent/planner.py) · [回答生成](src/ticketflow_agent/answers.py) |
+| “这个错误该怎么处理？” | BM25 召回候选，可选中文 fastText 回退。按错误码、症状和停止条件校验引用，证据不足时拒绝给出操作步骤 | [检索器](src/ticketflow_agent/retrieval.py) · [版本化规则](src/ticketflow_agent/kb/sop-seed.policy.toml) |
+| “旧单关了就再报修。” | 混合策略按需查详情、查本人同类单。活跃单引导跟进，已解决单提示重开，满足条件后才生成待确认预览 | [混合路由](src/ticketflow_agent/hybrid.py) · [预览条件](src/ticketflow_agent/creation.py#L93-L157) |
 
-[四个只读工具](docs/evidence/final/readonly-tools.json) · [OpenAPI](docs/evidence/final/openapi.json) · [LangGraph 状态图](docs/ARCHITECTURE.md#一条消息如何改变下一步)
+[架构与 LangGraph 状态图](docs/ARCHITECTURE.md) · [HTTP 接口定义](docs/evidence/final/openapi.json) · [审批边界测试](tests/test_hybrid_scope.py)
 
-## 多步规划能提高完成率吗？
+## 策略对照
 
-以下是引入混合策略前的真实 GPT 实验。混合策略本轮只做了离线验证。接入隔离 Java 服务时可通过环境变量 `STRATEGY=hybrid` 启用，缺省仍为 `multi`。
+### 为什么让程序负责查重？
 
-在 [48 个回归任务](eval/cases.jsonl#L13-L60)上，使用 `gpt-5.4-mini-2026-03-17` 连接隔离的 Java D20 服务。两种策略都能查询工单与手册，区别在于每条用户消息只规划一次，还是可以看完工具返回再决定下一步。账号、工单和故障描述均为合成数据。
+[引入混合策略前的实验](docs/GPT.md)使用 `gpt-5.4-mini-2026-03-17` 和隔离的 [Java D20](https://github.com/hyl0206/ticketflow/tree/470595cfdb2d6fcd0559f2a9c8a040e3cfb59c30) 测试了 48 个合成任务。单轮策略每条消息一次性选择工具，多步策略可以读取结果后再次规划。
 
-| 同题对照 | 单轮 | 多步 |
+| 历史 GPT 联调，每题各运行一次 | 单轮 | 多步 |
 |---|---:|---:|
-| [GPT + Java D20，全部任务](docs/evidence/gpt/d20/paired.md) | **39/48** | **37/48** |
-| 其中实际调用 GPT 的任务 | 27/36 | 25/36 |
-| 其中走固定逻辑或提前结束的任务 | 12/12 | 12/12 |
-| [GPT + 模拟 Java，另 12 道改写题](docs/evidence/gpt/transfer/paired.md) | 9/12 | 7/12 |
-| [本地规则 + Java D20，历史基线](docs/evidence/final/java/report.md) | 47/48 | 48/48 |
+| 全部任务通过 | 39/48 | 37/48 |
+| 其中实际调用模型的任务通过 | 27/36 | 25/36 |
+| 工单与手册组合查询通过 | 3/6 | 5/6 |
+| 带审批事件的任务实际进入审批 | 12/13 | 5/13 |
+| 模型 API 请求总数 | 39 | 74 |
 
-**多步在组合查询上多做对了两题，在审批和异常恢复上丢分更多。** 例如 [T20](eval/cases.jsonl#L32) 要求查旧单、找手册、确认没有同类活跃工单后再拟单。单轮查到了已关闭的旧单，却漏掉本轮查重。多步只查了手册。两组都未产生预览，也都没有越过审批去建单。
+多步策略多完成了两道组合查询，但有 8 个审批场景未生成预览。以 [T20](eval/cases.jsonl#L32) 为例，助手查到手册后就结束了，未核实旧单与同类活跃单。系统拦住了写入，员工也没能完成报修。[逐题对照](docs/evidence/gpt/d20/paired.md) · [失败轨迹、延迟与费用](docs/GPT.md)
 
-**写入保护单独验证。** 在 [T29](eval/cases.jsonl#L41) 中，代理丢弃 Java 的首次成功响应。两组都用原幂等键与原文重试，分别取回各自的回执，每组只新增一张单。多步组有 8 道题缺少审批预览，相关审批没有执行，不能据此判断后续恢复能力。
+### 混合策略改变了什么？
 
-D20 两组分别发出 39 和 74 次 Responses 请求。实际调用模型的任务 P95 从 2.49 秒升至 3.08 秒，合计估算费用约 0.086 美元。单次小样本不足以判断策略的普遍优劣。[查看模型版本、分组、失败复盘与全部费用](docs/GPT.md) · [逐次用量](docs/evidence/gpt/d20/usage.json)
+`hybrid` 将明确报修的必要读取交给工作流，保留跨来源查询的动态规划。遇到词表外的故障对象，模型可以从用户原文提取关键词，程序再校验来源和查询范围。
 
-**为什么默认用 BM25？** 在 11 个有依据的手册问题中，BM25 首位命中 11 个，向量检索命中 10 个。换一组压力题，启用向量回退让正确引用从 3/4 提高到 4/4，但另有两条改写仍被过度拒答。[查看排名、引用与拒答对照](docs/evidence/m3/retrieval.md)
+| 新版离线回归，本地规则规划器 + 模拟 Java HTTP | 多步 | 混合 |
+|---|---:|---:|
+| 任务通过 | 48/48 | 48/48 |
+| 经过规划器的任务 | 36/48 | 13/48 |
+| 本地规划器调用总数 | 87 | 30 |
+| 模拟建单 POST / 新增工单 | 11 / 6 | 11 / 6 |
 
-<details>
-<summary>复跑测试、任务评测与轨迹核验</summary>
+另从中选取 13 个审批场景，模拟规划器跳过查询、直接拟单。多步组 13 次触发该故障，均未生成有效预览。混合组的这些请求由工作流直接处理，未调用故障规划器，13 个场景均按预期通过，涵盖取消、过期、撤权及回执丢失等情况。
+
+**混合策略目前只完成了离线对照。** 本地规划器调用次数的变化不能换算成线上 Token、时延或费用降幅。演示默认使用 `hybrid`，连接 Java 时默认使用 `multi`，可设置环境变量 `STRATEGY=hybrid` 切换。[实验设计](docs/HYBRID.md) · [逐题结果与源码摘要](docs/evidence/hybrid/check.json) · [额外 12 个改写任务](docs/evidence/hybrid/transfer/report.md)
+
+## 写入与恢复
+
+LangGraph 检查点保存对话进度。另一个 SQLite 执行表保存预览快照、幂等键、尝试次数与回执。两者分开后，即使进程在 Java 提交后退出，恢复时仍可找回原请求。
+
+1. **预览**　冻结标题、描述和优先级，5 分钟内有效。改稿后旧预览失效。
+2. **确认**　重新核验身份和权限，通过条件更新领取执行权。Java 按用户、操作、幂等键和请求指纹判断是否重放。
+3. **恢复**　遇到允许重试的故障，首次领取后 2 分钟内最多用原键和原文再试一次。结果仍不明确时记录 `UNKNOWN`，停止自动提交。
+
+下图来自一次**模拟规划器 + 真实 Java D20** 的隔离联调。两次并发确认期间，测试代理丢弃了首次成功回执。重试取回工单 `#3044`，工单、审计、Outbox 与幂等记录各新增一条。
+
+<picture>
+  <source media="(max-width: 650px)" srcset="docs/diagrams/replay-small.svg">
+  <img src="docs/diagrams/replay.svg" alt="Java 首次返回 201，代理丢弃回执。Agent 用相同幂等键重试，收到 200 和同一工单 3044。">
+</picture>
+
+[并发确认记录](docs/evidence/final/check_delivery.json) · [进程中断实验](docs/evidence/final/crash_delivery.json) · [Python 条件领取](src/ticketflow_agent/approvals.py#L167-L211) · [Java 事务重放](https://github.com/hyl0206/ticketflow/blob/470595cfdb2d6fcd0559f2a9c8a040e3cfb59c30/src/main/java/com/ticketflow/creation/CreationTransactions.java#L36-L95)
+
+## 测试与复现
+
+以下命令不调用付费模型。复跑时请为 `--out` 指定新的文件名。
 
 ```bash
+# 代码检查、类型检查、测试与覆盖率
 uv run --locked python -m scripts.verify_local
-uv run --locked python -m eval.run --out var/run-01
-uv run --locked python -m eval.report var/run-01
+
+# 多步与混合对照，包含提前结束规划的故障注入
+uv run --locked python -m scripts.check_hybrid --out var/hybrid-check.json
+
+# 只读核对历史 GPT 请求、用量、审批及数据库记录
 uv run --locked python -m scripts.audit_online docs/evidence/gpt/d20
-uv run --locked python -m scripts.compare_online docs/evidence/gpt/d20
-uv run --locked python -m scripts.audit_evidence
-uv run --locked python -m scripts.build_tracebook
 ```
 
-- [默认环境](docs/evidence/gpt/python-default.json) 286 项通过、1 项跳过。按[向量说明](docs/VECTORS.md)准备资源后，[完整测试](docs/evidence/gpt/python-with-vectors.json) 287 项通过，语句覆盖率 93.62%。
-- 以上命令不调用付费模型。回放请使用新输出目录。最后两条命令读取仓库内的归档记录，复算 [264 次任务](docs/evidence/final/audit.json)，并生成可离线打开的 `var/reading/TicketFlow-Traces.html`。
-- 真实 Java 环境的建立、身份验证和故障注入见[实验手册](docs/RUNBOOK.md)。[同名会话并发读取](docs/READS.md)和 [Java 自有测试](docs/evidence/final/java-suite.json)分别统计。
-
-</details>
+- **自动化测试**　默认安装通过 332 项，跳过 1 项预训练向量测试。按[向量准备说明](docs/VECTORS.md)加载资源后，[333 项测试通过，语句覆盖率 93.78%](docs/evidence/hybrid/python.json)。
+- **检索复测**　8 条手册、28 个问题、6 种配置。[原实验](docs/evidence/m3/retrieval.md)中，BM25 在有依据的问题上首位命中 11/11，向量检索为 10/11，因此默认使用 BM25。向量回退在压力题中将正确引用从 3/4 提高到 4/4，仍未解决 U1、U2 的过度拒答。迁移检索规则后，[168 条结果](docs/evidence/hybrid/retrieval.json)与原实验一致。
+- **进一步验证**　[运行与部署](docs/RUNBOOK.md) · [本地规则基线](docs/EVALUATION.md) · [同名会话并发读取](docs/READS.md) · [工程审查](docs/REVIEW.md)
 
 ## 适用边界
 
-当前按单机、单工作进程设计。幂等保护以一次已确认的操作为单位。标题检索可能遗漏同义描述，两次独立确认仍可能创建相似工单。未知结果需要人工核实。接入生产数据前还需完善加密、保留期限和多副本恢复机制，详见[工程审查](docs/REVIEW.md)。
+当前按单机、单工作进程设计。标题查重可能漏掉同义描述，幂等保护也只覆盖同一次已确认的操作。两次独立确认仍可能产生相似工单。未知结果需要人工核实。接入真实员工数据前还需补齐静态加密、数据保留策略和多副本恢复验证。

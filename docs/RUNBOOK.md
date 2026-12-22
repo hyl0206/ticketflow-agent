@@ -15,9 +15,11 @@
 | 核对 GPT 用量和审批轨迹 | `python -m scripts.audit_online docs/evidence/gpt/d20` | 否，只读文件 |
 | 核对本地规则归档 | `python -m scripts.audit_evidence` | 否，只读文件 |
 
-本次验收环境使用 Python 3.12.14、uv 0.13.9、JDK 21、Docker 29.9.2、Compose 2.40.3。依赖版本由 `uv.lock` 管理。Python 应用不依赖 Java 源文件。向量资产只在向量模式、独立检索实验或相关测试中使用。
+历史 Java D20 联调在 Linux 上运行，使用 Python 3.12.14、uv 0.13.9、JDK 21、Docker 29.9.2、Compose 2.40.3。混合策略离线复测使用 Windows、Python 3.12.16 和 uv 0.14.0。依赖版本由 `uv.lock` 管理。Python 应用不依赖 Java 源文件。向量资产只在向量模式、独立检索实验或相关测试中使用。
 
 ## 2. 源码安装
+
+在 Windows PowerShell 下可先执行 `$env:PYTHONUTF8="1"`，确保中文输入输出使用 UTF-8。
 
 ```bash
 uv --version
@@ -27,9 +29,9 @@ uv run --locked ticketflow-agent demo --lost-response
 uv run --locked python -m scripts.verify_local
 ```
 
-默认安装可通过 286 项测试，另有一项需要[可选中文向量](VECTORS.md)。
+默认安装可通过 332 项测试，另有一项需要[可选中文向量](VECTORS.md)。加载向量后共通过 [333 项测试](evidence/hybrid/python.json)。
 
-若本机尚无解释器，先执行 `uv python install 3.12`。虚拟环境在 `.venv`。首次同步需要访问 Python 包源。网络受控的机器可使用组织认可的镜像及信任链，避免关闭证书校验。Windows PowerShell 同样支持上述 uv 命令。Windows 真实中间件的全量脚本建议使用 WSL，原生 Bash 脚本需要本机 Linux Docker socket。此次实际验收运行在 Linux。
+若本机尚无解释器，先执行 `uv python install 3.12`。虚拟环境在 `.venv`。首次同步需要访问 Python 包源。网络受控的机器可使用组织认可的镜像及信任链，避免关闭证书校验。Windows PowerShell 同样支持上述 uv 命令。Windows 真实中间件的全量脚本建议使用 WSL，原生 Bash 脚本需要本机 Linux Docker socket。
 
 ## 3. 本地服务与 HTTP 契约
 
@@ -114,7 +116,7 @@ uv run --locked ticketflow-agent chat --sid lab
 
 ## 5. 重放验收和故障注入
 
-纯离线回归使用 FastAPI 的 ASGI 传输和内存 Java HTTP 替身。每次实验使用新的输出目录，避免混合记录。`--only T02,T20` 可筛选，`--strategy multi` 可只跑多步。
+纯离线回归使用 FastAPI 的 ASGI 传输和内存 Java HTTP 替身。每次实验使用新的输出目录，避免混合记录。`--only T02,T20` 可筛选，`--strategy hybrid` 可只跑混合策略。`--strategy both` 对照单轮与多步，`--strategy compare-hybrid` 对照多步与混合。要同时模拟规划器提前结束，可运行 `uv run --locked python -m scripts.check_hybrid --out var/hybrid-check.json`，详见[实验设计](HYBRID.md)。
 
 ```bash
 uv run --locked python -m eval.run --out var/run-offline
@@ -183,7 +185,7 @@ Java 接入优先采用前述本机 uv 启动。支持 host 网络的 Linux 环�
 |---|---|---|
 | JAVA_BASE_URL | http://127.0.0.1:18080 | serve --java 要求显式提供。远程仅允许固定 HTTPS 源 |
 | DATA_DIR | var | 检查点、动作记录和本地审计，按后端隔离 |
-| MODEL_MODE / STRATEGY | mock / multi | 可选 openai 与 single，模型模式和规划策略分开配置 |
+| MODEL_MODE / STRATEGY | mock / multi | 连接 Java 时模型可选 mock 或 openai，策略可选 single、multi 或 hybrid。演示固定为 mock + hybrid |
 | SEARCH_METHOD | bm25 | 可选 dense 或 fallback，后两项需要 VECTOR_PATH |
 | ALLOW_ROLE_SHORTCUTS | true | 设 false 禁用按号和风险快捷查询，适合角色频繁变化的环境 |
 | TOOL_LIMIT / READ_LIMIT | 4 / 8 | 每条消息的只读决策和业务请求上限 |
